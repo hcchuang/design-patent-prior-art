@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noarchive, noimageindex" />
+  <title>Eliminating Era Shortcuts in 51-Year Design Patent Prior-Art Retrieval — Chuang &amp; Wu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Academic Header -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot"></span>
+        <span>USPTO 51-Year Design Patent Retrieval</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#era-problem">1. Era Problem</a>
+        <a href="#explorer">2. Search Explorer</a>
+        <a href="#method">3. Method</a>
+        <a href="#leaderboard">4. 34-Model Results</a>
+        <a href="#contamination">5. Zero-Contamination</a>
+      </nav>
+      <span class="view-only-pill" title="Online viewing only. No files, weights, or PDFs are hosted for download.">View-Only Preview</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="venue-row">
+          <span class="venue-badge">PatentSemTech 2027 · co-located with ECIR 2027</span>
+          <span class="meta-pill">51 Years (1976–2026) · 918,019 Patents · Pure-Visual</span>
+        </div>
+        <h1 class="paper-title">Eliminating Era Shortcuts in 51-Year Design Patent Prior-Art Retrieval: Dual-Space Debiased Contrastive Learning</h1>
+        <div class="authors-block">
+          <div class="author-list">
+            <span class="author-name">Hui-Ching Chuang<sup>1,*</sup></span>
+            <span class="author-sep">&middot;</span>
+            <span class="author-name">Yueh-Heng Wu<sup>1</sup></span>
+          </div>
+          <p class="affiliation"><sup>1</sup>Department of Statistics, National Taipei University, New Taipei City, Taiwan</p>
+        </div>
+
+        <p class="hero-lead">
+          Prior design-patent vision research optimizes single-era multi-view re-identification (Re-ID), assuming it transfers to prior-art search.
+          Across <strong>918,019 canonical U.S. design patents (1976–2026)</strong> and <strong>34 locked models (28M–840M)</strong>, we prove the opposite:
+          same-patent Re-ID is <em>significantly negatively correlated</em> with cross-era examiner prior-art retrieval (Spearman &rho; = &minus;0.623, <em>p</em> = 0.0005),
+          because standard losses suffer from <strong>false-negative repulsion</strong> and an <strong>Era Shortcut Trap</strong> across the 2002 microfilm-to-CAD transition.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="#era-problem">See the 2002 Era Problem First &darr;</a>
+          <a class="btn-secondary" href="#explorer">Try Interactive Search (Examiner vs. Ours) &rarr;</a>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val">918,019</div>
+            <div class="kpi-label">Canonical Patents (1976–2026)</div>
+            <div class="kpi-sub">6,007,635 standardized drawings</div>
+          </div>
+          <div class="kpi-card kpi-alert">
+            <div class="kpi-val">&rho; = &minus;0.623</div>
+            <div class="kpi-label">Re-ID vs. Cross-Era Prior-Art</div>
+            <div class="kpi-sub"><em>p</em> = 0.0005 across 27 fine-tuned models</div>
+          </div>
+          <div class="kpi-card kpi-accent">
+            <div class="kpi-val">+70% to +127%</div>
+            <div class="kpi-label">Examiner Cross-Era Gain</div>
+            <div class="kpi-sub">From Era-Batch on SimCLR &amp; Triplet</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">6.73%</div>
+            <div class="kpi-label">Post-Aug-2025 mAP@100</div>
+            <div class="kpi-sub">55,256 grants confirming zero leakage</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: THE ERA PROBLEM FIRST (Time Series + Visual Motivation) -->
+    <section id="era-problem" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Section 1 &middot; The Problem First</span>
+          <h2>The Era Shortcut Trap: Why Naive Visual AI Breaks Across 51 Years</h2>
+          <p class="section-desc">
+            Around <strong>2002</strong>, USPTO design patent records shifted abruptly from scanned microfilm/PDF ink sheets (1976–2001) to crisp born-digital CAD drawings (2002–2026).
+            Even after lossless canvas standardization, subtle stroke-thickness and scan-texture cues persist. When standard contrastive learning trains on shuffled batches, it cheats by separating <em>archival era</em> instead of <em>3D shape</em>&mdash;creating an artificial cliff at 2002 that collapses cross-era prior-art search by <strong>34%–77%</strong> and contaminates longitudinal design-similarity studies.
+          </p>
+        </div>
+
+        <!-- Visual Microfilm vs CAD Physical Evidence Strip -->
+        <div class="era-visual-strip">
+          <div class="era-sample-card">
+            <div class="era-sample-badge vintage">Vintage Era: 1976–2001 (Microfilm / PDF Scan)</div>
+            <div class="era-sample-body">
+              <canvas id="sampleVintageCanvas" class="protected-canvas sample-canvas" width="220" height="220"></canvas>
+              <div class="era-sample-meta">
+                <strong>D0273159 (Granted 1984 · Class D06)</strong>
+                <p>Thicker, slightly uneven digitized ink strokes and residual scan grain. True USPTO Examiner-cited prior art for 2024 patent <code>D1047505</code>.</p>
+              </div>
+            </div>
+          </div>
+          <div class="era-vs-bridge">
+            <div class="bridge-line"></div>
+            <div class="bridge-pill">
+              <strong>40-Year Archival Shift</strong>
+              <span>Same 3D wire-rack geometry, different digitization pipeline</span>
+              <span class="bridge-stat bad">Vanilla SimCLR: Rank #163</span>
+              <span class="bridge-stat good">Ours (Debiased + Era): Rank #1</span>
+            </div>
+            <div class="bridge-line"></div>
+          </div>
+          <div class="era-sample-card">
+            <div class="era-sample-badge modern">Modern Era: 2002–2026 (Born-Digital CAD / TIFF)</div>
+            <div class="era-sample-body">
+              <canvas id="sampleModernCanvas" class="protected-canvas sample-canvas" width="220" height="220"></canvas>
+              <div class="era-sample-meta">
+                <strong>D1047505 (Granted 2024 · Class D06)</strong>
+                <p>Razor-thin uniform vector/CAD strokes on clean white canvas. Naive SimCLR matches thin-line modern distractors instead of 1984 prior art.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Time-Series Charts -->
+        <div class="charts-two-col">
+          <!-- Chart A: 1976-2026 Annual Background Cosine Drift -->
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>(A) 51-Year Era Drift Time Series (1976–2026)</h3>
+                <p class="chart-sub">Mean background cosine similarity from 2,000 unseen 2020–26 queries to random pure-line-art patents in each year (centered at 2020–26 = 0.00). Flat = era-invariant.</p>
+              </div>
+            </div>
+            <div class="series-toggles" id="eraDriftToggles">
+              <button class="toggle-chip active" data-series="v2l_van" style="--chip-color:#B91C1C;">DINOv2-L Vanilla SimCLR</button>
+              <button class="toggle-chip active" data-series="h_van" style="--chip-color:#EA580C;">DINOv3-H+ Vanilla SimCLR</button>
+              <button class="toggle-chip active" data-series="h_ours" style="--chip-color:#1B4965;">Ours: DINOv3-H+ Debiased + Era</button>
+              <button class="toggle-chip active" data-series="cnxt_ours" style="--chip-color:#15803D;">Ours: CNXT-L Debiased + Era</button>
+            </div>
+            <div class="canvas-chart-wrap">
+              <canvas id="eraDriftChart" width="640" height="330"></canvas>
+              <div id="eraDriftTooltip" class="chart-tooltip hidden"></div>
+            </div>
+            <p class="chart-footnote">
+              <strong>Key takeaway:</strong> Both Vanilla SimCLR models drop sharply at <strong>2002</strong> (&minus;0.047 to &minus;0.078 artificial penalty against pre-2002 patents). Adding false-negative debiasing + <code>Era-Batch</code> flattens the entire 51-year curve back to ~0.00.
+            </p>
+          </div>
+
+          <!-- Chart B: Switchable Examiner Recall by Cited Era OR 51-Year Archive Scale & Photo Confound -->
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3 id="chartBTitle">(B) Examiner Prior-Art Recall@100 by Cited Grant Era</h3>
+                <p class="chart-sub" id="chartBSub">Across 8,000 unseen 2020–26 queries: fraction of true USPTO Examiner citations recovered in Top-100 causal results, binned by cited patent grant year (1976–2025).</p>
+              </div>
+              <div class="tab-switch">
+                <button class="tab-btn active" data-chartb="recall">Examiner Recall</button>
+                <button class="tab-btn" data-chartb="archive">Volume &amp; Photos</button>
+              </div>
+            </div>
+            <div class="canvas-chart-wrap">
+              <canvas id="chartBCanvas" width="640" height="356"></canvas>
+              <div id="chartBTooltip" class="chart-tooltip hidden"></div>
+            </div>
+            <p class="chart-footnote" id="chartBFootnote">
+              <strong>Double collapse exposed:</strong> Vanilla SimCLR drops sharply on pre-2002 vintage citations (Era Shortcut Trap), while <strong>#1 Re-ID (Triplet + Era)</strong> collapses across <em>every</em> decade due to false-negative repulsion. <strong>Ours</strong> dominates across the full 51-year span.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE SEARCH EXPLORER (EXAMINER vs OURS, LIKE FIGURE 4) -->
+    <section id="explorer" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Section 2 &middot; Interactive Visual Retrieval Explorer</span>
+          <h2>Search Unseen 2020–2026 Patents: USPTO Examiner Citations vs. Ours</h2>
+          <p class="section-desc">
+            Explore <strong>60 strictly unseen 2020–2026 design patents</strong> spanning <strong>15 USPC product classes</strong> (zero training overlap, evaluated causally against the full 918,019-grant archive).
+            Compare what the <strong>USPTO Examiner actually cited</strong> side by side with our pure-visual <strong>DINOv3-H+/16 Debiased + Era-Batch</strong> retrievals and baseline failure modes&mdash;matching Paper Figure 4.
+          </p>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="explorer-controls">
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <span class="search-icon" aria-hidden="true">&#128269;</span>
+              <input
+                type="text"
+                id="patentSearchInput"
+                placeholder="Search Patent ID (D1047505, D1138660, D0967333), keyword (shower, rack, lock, bottle, shoe, chair, lamp, vehicle)..."
+                autocomplete="off"
+              />
+              <button id="clearSearchBtn" class="clear-btn hidden" type="button" title="Clear search">&times;</button>
+            </div>
+            <select id="classFilterSelect" class="class-select" aria-label="Filter by USPC Class">
+              <option value="ALL">All 15 USPC Classes</option>
+            </select>
+            <button id="randomCaseBtn" class="btn-outline" type="button">Random Patent</button>
+          </div>
+
+          <div class="filter-chips-row">
+            <div class="filter-chips" id="tagFilterChips">
+              <button class="chip active" data-tag="ALL">All (60)</button>
+              <button class="chip" data-tag="Paper Featured">Paper Figure 4 (3)</button>
+              <button class="chip" data-tag="Cross-Era Win">Cross-Era Wins (1976–2001)</button>
+              <button class="chip" data-tag="Post-Aug-2025">Post-Aug-2025 (Zero-Contam.)</button>
+              <button class="chip" data-tag="Uncited Discovery">Uncited Pre-Filing Discovery</button>
+              <button class="chip" data-tag="Re-ID Fails">#1 Re-ID Fails</button>
+            </div>
+            <span class="match-counter" id="matchCounter">Showing 60 patents</span>
+          </div>
+
+          <!-- Horizontal Scrollable Query Picker -->
+          <div class="query-strip" id="queryStrip" role="listbox" aria-label="Matching unseen patents"></div>
+        </div>
+
+        <!-- Active Comparison Workspace (Figure 4 Layout!) -->
+        <div class="comparison-stage" id="comparisonStage">
+          <!-- Header metadata & insight banner -->
+          <div class="stage-meta-bar">
+            <div class="stage-title-wrap">
+              <div class="stage-pid-line">
+                <span class="stage-pid" id="activePid">D1047505</span>
+                <span class="stage-dates" id="activeDates">Filed 2022 &middot; Granted 2024</span>
+                <span class="stage-class" id="activeClass">D06/512</span>
+                <span class="stage-cits" id="activeCits">13 Examiner Citations (8 Vintage)</span>
+              </div>
+              <h3 class="stage-patent-title" id="activeTitle">Wire rack</h3>
+            </div>
+            <div class="stage-tags" id="activeTags"></div>
+          </div>
+
+          <div class="stage-insight" id="activeInsight"></div>
+
+          <!-- Legend + Baseline Selector -->
+          <div class="stage-toolbar">
+            <div class="legend-items">
+              <span class="legend-item"><span class="swatch swatch-query"></span> Query Patent</span>
+              <span class="legend-item"><span class="swatch swatch-exam"></span> USPTO Examiner Cited</span>
+              <span class="legend-item"><span class="swatch swatch-ce"></span> Recovered Vintage Citation (1976–2001)</span>
+              <span class="legend-item"><span class="swatch swatch-cited"></span> Recovered Modern Citation</span>
+              <span class="legend-item"><span class="swatch swatch-uncited"></span> Uncited Visual Discovery</span>
+            </div>
+            <div class="baseline-switcher">
+              <span class="switcher-label">Row 3 Baseline:</span>
+              <div class="tab-switch" id="baselineTabs">
+                <button class="tab-btn active" data-base="vanilla">Vanilla SimCLR</button>
+                <button class="tab-btn" data-base="triplet">#1 Re-ID (Triplet+Era)</button>
+                <button class="tab-btn" data-base="arcface">CNXT-L ArcFace+Era</button>
+                <button class="tab-btn" data-base="none">Hide Row 3</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 1: USPTO Examiner Cited -->
+          <div class="retrieval-row row-examiner">
+            <div class="row-rail rail-exam">
+              <span>USPTO<br/>Examiner<br/>Cited</span>
+            </div>
+            <div class="cards-grid" id="rowExaminerGrid"></div>
+          </div>
+
+          <!-- Row 2: Ours (DINOv3-H+/16 Debiased + Era-Batch) -->
+          <div class="retrieval-row row-ours">
+            <div class="row-rail rail-ours">
+              <span>Ours<br/>Debiased<br/>+ Era</span>
+            </div>
+            <div class="cards-grid" id="rowOursGrid"></div>
+          </div>
+
+          <!-- Row 3: Dynamic Baseline Comparison -->
+          <div class="retrieval-row row-baseline" id="rowBaselineWrap">
+            <div class="row-rail rail-base" id="rowBaselineRail">
+              <span>Vanilla<br/>SimCLR</span>
+            </div>
+            <div class="cards-grid" id="rowBaselineGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 2-PROBLEM -> 2-SOLUTION LOGIC & MECHANISTIC PROOF -->
+    <section id="method" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Section 3 &middot; Method &amp; Mechanistic Proof</span>
+          <h2>Two Orthogonal Failures, Two Pure-Visual Fixes</h2>
+          <p class="section-desc">
+            We train strictly from multi-view drawings with <strong>zero examiner citations and zero USPC labels</strong>&mdash;relieving examiner and inventor search burden while producing an exogenous, non-circular visual similarity metric for longitudinal design studies.
+          </p>
+        </div>
+
+        <div class="logic-grid">
+          <div class="logic-card">
+            <div class="logic-badge problem">Failure Mode 1 &middot; False-Negative Repulsion</div>
+            <h3>Standard Metric Learning Tears Similar Patents Apart</h3>
+            <p>
+              Vanilla SimCLR and Triplet treat every distinct patent ID as a negative&mdash;actively pushing visually near-identical prior-art cousins apart. That boosts same-patent Re-ID (up to 72.9% Kucer) while collapsing cross-patent prior-art recall (ranking 27th/34).
+            </p>
+            <div class="logic-fix">
+              <span class="fix-tag">Fix 1: Dual-Space False-Negative Debiased Contrastive Loss</span>
+              <p>
+                <strong>False-Negative Cancellation (&#8466;<sub>FNC</sub>)</strong> on projection head <strong>z</strong> masks visually similar cousins using a calibrated frozen pretrained teacher; <strong>Relational KL Distillation (&#8466;<sub>Rel</sub>)</strong> anchors smooth cross-patent geometry on backbone <strong>h</strong>, yielding both prior-art (<strong>h</strong>) and Re-ID (<strong>z</strong>) in one forward pass.
+              </p>
+            </div>
+          </div>
+
+          <div class="logic-card">
+            <div class="logic-badge problem">Failure Mode 2 &middot; The Era Shortcut Trap</div>
+            <h3>Shuffled Batches Separate Scan Era Instead of 3D Shape</h3>
+            <p>
+              In shuffled batches, same-patent positives always share a grant year while random negatives span five decades. In-batch losses exploit subtle 1976–2001 microfilm vs. 2002–2026 CAD stroke artifacts, driving 5-decade probe leakage above 60% and slashing Cross-Era retrieval by 34%–77%.
+            </p>
+            <div class="logic-fix">
+              <span class="fix-tag">Fix 2: Era-Homogeneous Mini-Batch Sampling (Era-Batch)</span>
+              <p>
+                Each batch of <em>B</em> = 256 patents is drawn <em>strictly within a single grant-year bucket</em>. Era-specific scan artifacts cancel identically inside in-batch negative gradients&mdash;cutting 5-decade probe leakage by <strong>&minus;7.4 to &minus;10.4 pp</strong> and lifting Examiner Cross-Era mAP@100 by <strong>+70% to +127%</strong> on SimCLR and Triplet (while global-prototype ArcFace shifts only +5% to +8%).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Protected Canvas Figure Displays: Fig 2 & Fig 3 -->
+        <div class="figure-showcase">
+          <div class="fig-panel">
+            <div class="fig-head">
+              <h3>Figure 2: Universal Cross-Era Orthogonality &amp; Examiner Mechanistic Proof</h3>
+              <span class="fig-note">View-only rendered canvas</span>
+            </div>
+            <canvas id="fig2Canvas" class="protected-canvas fig-canvas"></canvas>
+            <p class="fig-caption">
+              <strong>(a)</strong> Across all four architecture scales (28M–840M), combining Debiased SimCLR with <code>Era-Batch</code> adds a consistent +17% to +30% Cross-Era lift.
+              <strong>(b–c)</strong> Across three architectures &times; three loss families, <code>Era-Batch</code> slashes 5-decade probe leakage and produces matching <strong>+70% to +127% Examiner Cross-Era gains</strong> on in-batch losses (SimCLR, Triplet), while global-prototype ArcFace is nearly invariant (+5% to +8%).
+            </p>
+          </div>
+
+          <div class="fig-panel">
+            <div class="fig-head">
+              <h3>Figure 3: 6-Tier Cosine Geometry, Re-ID vs. Prior-Art Divergence &amp; Era Spread</h3>
+              <span class="fig-note">View-only rendered canvas</span>
+            </div>
+            <canvas id="fig3Canvas" class="protected-canvas fig-canvas"></canvas>
+            <p class="fig-caption">
+              <strong>(a)</strong> Debiased + Era preserves a smooth monotonic 6-tier cosine hierarchy (<code>0.756 &rarr; 0.723 &rarr; 0.612 &rarr; 0.514 &rarr; 0.474 &rarr; 0.443</code>), whereas Triplet collapses examiner-cited and same-subclass pairs toward zero.
+              <strong>(b)</strong> All 27 fine-tuned backbones slope downward (&rho;<sub>XE</sub> = &minus;0.62, <em>p</em> = 0.0005), while dashed arrows show dual-space <code>h &rarr; z</code> expansion.
+              <strong>(c)</strong> Era Spread vs. Cross-Era mAP@100 isolates era-invariant models in the top-left zone.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: INTERACTIVE 34-MODEL LOCKED LEADERBOARD -->
+    <section id="leaderboard" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Section 4 &middot; Complete Locked Benchmark (Zero Missing Cells)</span>
+          <h2>Interactive 34-Model Leaderboard (918,019-Patent Causal Archive)</h2>
+          <p class="section-desc">
+            Strict final-epoch (<code>last.pt</code>) evaluation with zero examiner peeking. Filter by backbone family, objective, or <code>Era-Batch</code>, and click any column header to sort live.
+          </p>
+        </div>
+
+        <div class="lb-controls">
+          <div class="lb-filter-group">
+            <label for="lbFamily">Backbone:</label>
+            <select id="lbFamily">
+              <option value="ALL">All Backbones</option>
+              <option value="DINOv3">DINOv3</option>
+              <option value="DINOv2">DINOv2</option>
+              <option value="ConvNeXt">ConvNeXt-Tiny</option>
+              <option value="OpenCLIP">OpenCLIP</option>
+            </select>
+          </div>
+          <div class="lb-filter-group">
+            <label for="lbLoss">Objective:</label>
+            <select id="lbLoss">
+              <option value="ALL">All Losses</option>
+              <option value="Debiased">Debiased SimCLR</option>
+              <option value="ArcFace">ArcFace</option>
+              <option value="SimCLR">Vanilla / EB SimCLR</option>
+              <option value="Triplet">Triplet</option>
+              <option value="Zero-Shot">Zero-Shot</option>
+            </select>
+          </div>
+          <div class="lb-filter-group">
+            <label for="lbEB">Era-Batch:</label>
+            <select id="lbEB">
+              <option value="ALL">All</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="--">Zero-Shot</option>
+            </select>
+          </div>
+          <span class="lb-count" id="lbCount">34 models</span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="lb-table" id="leaderboardTable">
+            <thead>
+              <tr>
+                <th data-sort="rank">#</th>
+                <th data-sort="name" class="col-name">Model (Fold 0, Strict <code>last.pt</code>)</th>
+                <th data-sort="eb">EB</th>
+                <th data-sort="m20" class="sorted-desc">20–26 All &darr;</th>
+                <th data-sort="h100">H@100</th>
+                <th data-sort="xe">Cross-Era</th>
+                <th data-sort="m02">02–19</th>
+                <th data-sort="p25">Post-25</th>
+                <th data-sort="spr">Spread &darr;</th>
+                <th data-sort="dec5">5-Dec &darr;</th>
+                <th data-sort="kh">Kucer (h/z)</th>
+                <th data-sort="r51h">51yr-ReID (h/z)</th>
+                <th data-sort="exd">ExD &darr;</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+        <p class="table-footnote">
+          <strong>Highlighted rows:</strong> Top era-clean champions passing Option B's Examiner-free gate (5-Decade Probe &le; 53.0%, Val Era&Delta; &le; 0.010).
+          <strong>&dagger;</strong> Fails Option B's era-invariance gate due to elevated 5-decade probe leakage (&gt;53.0%).
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ZERO-CONTAMINATION & CITATION -->
+    <section id="contamination" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Section 5 &middot; Temporal Integrity &amp; Downstream Value</span>
+          <h2>Post-Release Zero-Contamination Audit &amp; Pure-Visual Design</h2>
+          <p class="section-desc">
+            Isolating <strong>55,256 patents granted strictly after Meta's August 14, 2025 DINOv3 release</strong> confirms zero pretraining contamination: our flagship advances to <strong>6.73% mAP@100</strong> (+0.517 pp, <em>z</em> = +37.00 over zero-shot). Because training uses neither citations nor USPC labels, the resulting 51-year embeddings also serve as an exogenous, era-invariant visual similarity measure for empirical research on inventor design shifts, firm design strategy, and cross-border design-space competition.
+          </p>
+        </div>
+
+        <div class="fig-panel">
+          <div class="fig-head">
+            <h3>Figure 5: Post-Aug-14-2025 Zero-Contamination Audit &amp; 51-Year Cross-Decade Stability</h3>
+            <span class="fig-note">View-only rendered canvas</span>
+          </div>
+          <canvas id="fig5Canvas" class="protected-canvas fig-canvas fig-canvas-narrow"></canvas>
+        </div>
+
+        <div class="citation-card">
+          <h3>Citation</h3>
+          <pre class="bibtex-box">@inproceedings{chuang2027erashortcuts,
+  author    = {Hui-Ching Chuang and Yueh-Heng Wu},
+  title     = {Eliminating Era Shortcuts in 51-Year Design Patent Prior-Art Retrieval:
+               Dual-Space Debiased Contrastive Learning},
+  booktitle = {Proceedings of PatentSemTech 2027 (co-located with ECIR 2027)},
+  series    = {CEUR Workshop Proceedings},
+  year      = {2027}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Hui-Ching Chuang &amp; Yueh-Heng Wu</strong> &middot; Department of Statistics, National Taipei University, Taiwan
+      </div>
+      <div class="footer-notice">
+        <strong>Access Notice:</strong> This website is an online visual preview only. Manuscript PDF, source code, trained model weights, embedding matrices, and raw patent archives are not hosted or available for download.
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/site_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
