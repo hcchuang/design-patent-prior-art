@@ -1158,6 +1158,14 @@ body {
   line-height: 1.5;
 }
 .exam-empty-note strong { color: #1e293b; display: inline; }
+.query-pill-more {
+  border-style: dashed;
+  border-color: var(--navy);
+  background: var(--navy-soft);
+  justify-content: center;
+  min-width: 150px;
+}
+.query-pill-more .qp-pid { color: var(--navy); }
 @media (max-width: 1024px) {
   .exam-empty-note { grid-column: 1 / -1; }
 }

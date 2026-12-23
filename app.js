@@ -505,18 +505,32 @@
   let activeBaseline = "vanilla";
   let activeQuery = QUERIES[0];
 
-  // Populate USPC Class Dropdown
+  // Populate USPC Class Dropdown (with per-class counts)
   const classSelect = document.getElementById("classFilterSelect");
   const classMap = new Map();
+  const classCounts = new Map();
   QUERIES.forEach((q) => {
+    if (!q.mc) return;
     if (!classMap.has(q.mc)) classMap.set(q.mc, q.mc_title || q.mc);
+    classCounts.set(q.mc, (classCounts.get(q.mc) || 0) + 1);
   });
+  classSelect.options[0].textContent = `All ${classMap.size} USPC Classes (${QUERIES.length})`;
   Array.from(classMap.keys()).sort().forEach((mc) => {
     const opt = document.createElement("option");
     opt.value = mc;
-    const shortTitle = (classMap.get(mc) || "").split(/[,;]/)[0].slice(0, 34);
-    opt.textContent = `${mc} — ${shortTitle}`;
+    const shortTitle = (classMap.get(mc) || "").split(/[,;]/)[0].slice(0, 32);
+    opt.textContent = `${mc} — ${shortTitle} (${classCounts.get(mc)})`;
     classSelect.appendChild(opt);
+  });
+
+  // Update dynamic counts on all filter chips automatically!
+  document.querySelectorAll("#tagFilterChips .chip").forEach((chip) => {
+    const tag = chip.dataset.tag;
+    const cnt = tag === "ALL"
+      ? QUERIES.length
+      : QUERIES.filter((q) => q.tags.includes(tag)).length;
+    const baseLabel = chip.textContent.replace(/\s*\(\d+\)$/, "");
+    chip.textContent = `${baseLabel} (${cnt})`;
   });
 
   function getFilteredQueries() {
@@ -586,7 +600,7 @@
     document.getElementById("activeClass").textContent = q.sc || q.mc;
     const fwdTxt = q.fwd_cits ? ` · Cited by ${q.fwd_cits.toLocaleString()} later patents` : "";
     const exTxt = (q.n_cited === 0 && q.yr <= 2001)
-      ? "Pre-2002 grant (USPTO XML examiner tags start 2002)"
+      ? "Granted pre-2002 (no digital USPTO XML examiner list)"
       : `${q.n_cited} Examiner Citations${q.n_ce ? ` (${q.n_ce} Vintage 1976–2001)` : ""}`;
     document.getElementById("activeCits").textContent = `${exTxt}${fwdTxt}`;
     document.getElementById("activeTitle").textContent = q.title;
@@ -630,8 +644,8 @@
       const emptyNotice = document.createElement("div");
       emptyNotice.className = "exam-empty-note";
       emptyNotice.innerHTML = q.yr <= 2001
-        ? `<strong>Pre-2002 Grant (${q.gdate || q.yr}):</strong> Structured USPTO XML examiner-starred (<code>*</code>) citation tags begin in 2002. Compare strictly causal pre-grant visual prior-art retrievals (<code>gdate &lt; ${q.gdate || q.yr}</code>) across models in Rows 2–3 below.`
-        : `<strong>No in-archive examiner-cited U.S. design patents recorded</strong> for this grant. Compare pure-visual strict pre-grant causal retrievals in Rows 2–3 below.`;
+        ? `<strong>Why Row 1 is empty (Pre-2002 patent, granted ${q.gdate || q.yr}):</strong> Digital USPTO XML examiner-citation records only begin in <strong>2002</strong>, so ground-truth examiner citations are not recorded here for 1976–2001 grants. Rows 2–3 below still show what each AI model visually retrieves from all earlier patents granted before <code>${q.gdate || q.yr}</code>.`
+        : `<strong>No in-archive examiner-cited U.S. design patents recorded</strong> for this grant. Rows 2–3 below show pure-visual retrievals from earlier patents granted before <code>${q.gdate || q.yr}</code>.`;
       gExam.appendChild(emptyNotice);
     }
 
@@ -664,16 +678,20 @@
     });
   }
 
+  let stripLimit = 80;
+
   function renderQueryStrip() {
     const matches = getFilteredQueries();
     document.getElementById("matchCounter").textContent = `Showing ${matches.length} of ${QUERIES.length} curated patents`;
     const strip = document.getElementById("queryStrip");
     strip.innerHTML = "";
     if (!matches.length) {
-      strip.innerHTML = `<div style="padding:10px;font-size:0.84rem;color:#6b7280;">No matching patents in this ${QUERIES.length}-patent preview subset. Try clearing a filter or searching e.g. <code>Egyptian Goddess</code>, <code>Crocs</code>, <code>Whirlpool</code>, <code>iPhone</code>, <code>Dyson</code>, <code>Tesla</code>, or <code>D0467389</code>.</div>`;
+      strip.innerHTML = `<div style="padding:10px;font-size:0.84rem;color:#6b7280;">No matching patents in this ${QUERIES.length}-patent preview pool. Try clearing a filter or searching e.g. <code>chair</code>, <code>shoe</code>, <code>bottle</code>, <code>watch</code>, <code>Egyptian Goddess</code>, <code>iPhone</code>, <code>Dyson</code>, or <code>D0467389</code>.</div>`;
       return;
     }
-    matches.forEach((q) => {
+    const showSlice = matches.length <= 100 ? matches : matches.slice(0, stripLimit);
+    const frag = document.createDocumentFragment();
+    showSlice.forEach((q) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "query-pill" + (q.pid === activeQuery.pid ? " active" : "");
@@ -686,8 +704,20 @@
         <div class="qp-title">${q.title}</div>
       `;
       btn.addEventListener("click", () => renderComparisonStage(q));
-      strip.appendChild(btn);
+      frag.appendChild(btn);
     });
+    if (matches.length > showSlice.length) {
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "query-pill query-pill-more";
+      moreBtn.innerHTML = `<div class="qp-top"><span class="qp-pid">+ Show ${Math.min(120, matches.length - showSlice.length)} more</span></div><div class="qp-title">${showSlice.length} of ${matches.length} loaded</div>`;
+      moreBtn.addEventListener("click", () => {
+        stripLimit += 120;
+        renderQueryStrip();
+      });
+      frag.appendChild(moreBtn);
+    }
+    strip.appendChild(frag);
     if (!matches.some((q) => q.pid === activeQuery.pid)) {
       renderComparisonStage(matches[0]);
     }
@@ -697,17 +727,20 @@
   const clearBtn = document.getElementById("clearSearchBtn");
   searchInp.addEventListener("input", () => {
     searchStr = searchInp.value;
+    stripLimit = 80;
     clearBtn.classList.toggle("hidden", !searchStr);
     renderQueryStrip();
   });
   clearBtn.addEventListener("click", () => {
     searchInp.value = "";
     searchStr = "";
+    stripLimit = 80;
     clearBtn.classList.add("hidden");
     renderQueryStrip();
   });
   classSelect.addEventListener("change", () => {
     selectedClass = classSelect.value;
+    stripLimit = 80;
     renderQueryStrip();
   });
   document.getElementById("tagFilterChips").addEventListener("click", (e) => {
@@ -716,6 +749,7 @@
     document.querySelectorAll("#tagFilterChips .chip").forEach((c) => c.classList.remove("active"));
     ch.classList.add("active");
     selectedTag = ch.dataset.tag;
+    stripLimit = 80;
     // Reset class/search filters if they would hide all matches in the newly clicked tag
     if (getFilteredQueries().length === 0) {
       selectedClass = "ALL";
@@ -729,7 +763,12 @@
   document.getElementById("randomCaseBtn").addEventListener("click", () => {
     const list = getFilteredQueries();
     if (!list.length) return;
-    const pick = list[Math.floor(Math.random() * list.length)];
+    const pickIdx = Math.floor(Math.random() * list.length);
+    const pick = list[pickIdx];
+    if (pickIdx >= stripLimit) {
+      stripLimit = pickIdx + 40;
+      renderQueryStrip();
+    }
     renderComparisonStage(pick);
     const pill = document.querySelector(`.query-pill[data-pid="${pick.pid}"]`);
     if (pill) pill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });

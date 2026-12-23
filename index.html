@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261224c" />
+  <link rel="stylesheet" href="styles.css?v=20261224d" />
 </head>
 <body>
   <!-- Sticky Academic Header -->
@@ -184,10 +184,10 @@
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Section 2 &middot; Interactive Visual Retrieval Explorer</span>
-          <h2>Search 97 Curated U.S. Design Patents: USPTO Examiner Citations vs. Ours</h2>
+          <h2>Search 600 Curated U.S. Design Patents: USPTO Examiner Citations vs. Ours</h2>
           <p class="section-desc">
-            Explore <strong>97 curated U.S. design patents</strong> evaluated causally (strictly earlier grant dates <code>gdate &lt; q_gdate</code>) against the full 918,019-grant archive:
-            <strong>60 strictly unseen 2020–2026 benchmark queries</strong>, <strong>22 iconic &amp; highly cited landmarks</strong> (iPhone, iPad, AirPods, Crocs, Dyson, Tesla, PS5), and <strong>all 16 litigated &amp; complexity-pair patents from Chan, Hsu &amp; Tseng (<em>JFQA</em> 2026)</strong> (including <em>Egyptian Goddess v. Swisa</em>).
+            Explore <strong>600 U.S. design patents</strong> spanning <strong>all 33+ USPC design mainclasses (D01–D34 &amp; D99)</strong>, evaluated causally (strictly earlier grant dates <code>gdate &lt; q_gdate</code>) against the full 918,019-grant archive:
+            <strong>594 strictly unseen patents</strong> (including 100+ post-August-14-2025 zero-contamination grants and 50 iconic/most-cited landmarks like iPhone, iPad, AirPods, Crocs, Dyson, Tesla, and PS5) plus <strong>all 16 litigated &amp; complexity-pair patents from Chan, Hsu &amp; Tseng (<em>JFQA</em> 2026)</strong>.
           </p>
         </div>
 
@@ -199,7 +199,7 @@
               <input
                 type="text"
                 id="patentSearchInput"
-                placeholder="Search Patent ID, brand, case, or paper (e.g. Egyptian Goddess, Swisa, Crocs, Whirlpool, iPhone, Dyson, Tesla, D0467389, D1047505)..."
+                placeholder="Search 600 patents by ID, product, class, year, brand, or case (e.g. chair, shoe, bottle, watch, car, lamp, iPhone, Dyson, Egyptian Goddess, D14, 2026)..."
                 autocomplete="off"
               />
               <button id="clearSearchBtn" class="clear-btn hidden" type="button" title="Clear search">&times;</button>
@@ -212,16 +212,16 @@
 
           <div class="filter-chips-row">
             <div class="filter-chips" id="tagFilterChips">
-              <button class="chip active" data-tag="ALL">All (97)</button>
-              <button class="chip chip-star" data-tag="Famous &amp; Highly Cited">&#9733; Famous &amp; Highly Cited (22)</button>
-              <button class="chip chip-po" data-tag="Chan, Hsu &amp; Tseng (JFQA 2026)">&#128218; Chan, Hsu &amp; Tseng (16)</button>
-              <button class="chip" data-tag="Paper Featured">Paper Figure 4 (3)</button>
+              <button class="chip active" data-tag="ALL">All (600)</button>
+              <button class="chip chip-star" data-tag="Famous &amp; Highly Cited">&#9733; Famous &amp; Highly Cited</button>
+              <button class="chip chip-po" data-tag="Chan, Hsu &amp; Tseng (JFQA 2026)">&#128218; Chan, Hsu &amp; Tseng</button>
+              <button class="chip" data-tag="Paper Featured">Paper Figure 4</button>
               <button class="chip" data-tag="Cross-Era Win">Cross-Era Wins (1976–2001)</button>
               <button class="chip" data-tag="Post-Aug-2025">Post-Aug-2025 (Zero-Contam.)</button>
               <button class="chip" data-tag="Uncited Discovery">Non-Examiner Discovery</button>
               <button class="chip" data-tag="Re-ID Fails">#1 Re-ID Fails</button>
             </div>
-            <span class="match-counter" id="matchCounter">Showing 97 patents</span>
+            <span class="match-counter" id="matchCounter">Showing 600 patents</span>
           </div>
 
           <!-- Horizontal Scrollable Query Picker -->
@@ -483,7 +483,7 @@
     </div>
   </footer>
 
-  <script src="data/site_data.js?v=20261224c"></script>
-  <script src="app.js?v=20261224c"></script>
+  <script src="data/site_data.js?v=20261224d"></script>
+  <script src="app.js?v=20261224d"></script>
 </body>
 </html>
