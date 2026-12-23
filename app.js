@@ -260,7 +260,7 @@
     renderEraDriftChart(null);
   });
 
-  // Chart B: Examiner Recall@100 by Cited Era OR 51-Year Archive Volume & Photo Confound
+  // Chart B: Examiner Recall@100 by Cited Era OR 51-Year Annual Grant Volume
   let chartBMode = "recall";
   const RECALL_SERIES = [
     { key: "ours", label: "Ours: DINOv3-H+ Deb+Era", color: "#1B4965", dash: [], width: 2.6 },
@@ -375,19 +375,16 @@
         ctx.restore();
       });
     } else {
-      // Archive Annual Grant Volume (bars) + Photographic-Sheet Prevalence % (line)
+      // 51-Year Annual U.S. Design Patent Grant Volume (1976-2026) colored by archival era
       const years = TS.years;
       const counts = TS.counts;
-      const photos = TS.photo_pct;
       const n = years.length;
-      const pad = { l: 54, r: 50, t: 32, b: 38 };
+      const pad = { l: 54, r: 22, t: 32, b: 38 };
       const pw = W - pad.l - pad.r;
       const ph = H - pad.t - pad.b;
       const maxC = 72000;
-      const maxP = 14;
       const bw = pw / n;
       const yC = (c) => pad.t + ((maxC - c) / maxC) * ph;
-      const yP = (p) => pad.t + ((maxP - p) / maxP) * ph;
 
       // Grid
       ctx.font = "10px JetBrains Mono, monospace";
@@ -395,41 +392,36 @@
         const y = yC(c);
         ctx.strokeStyle = "#e5e7eb";
         ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-        ctx.fillStyle = "#1b4965"; ctx.textAlign = "right";
+        ctx.fillStyle = "#4b5563"; ctx.textAlign = "right";
         ctx.fillText(`${c / 1000}k`, pad.l - 6, y + 3.5);
       });
-      [0, 4, 8, 12].forEach((p) => {
-        const y = yP(p);
-        ctx.fillStyle = "#b91c1c"; ctx.textAlign = "left";
-        ctx.fillText(`${p}%`, W - pad.r + 6, y + 3.5);
-      });
+
+      // Vertical 2002 digitization boundary
+      const x2002 = pad.l + (2002 - 1976) * bw;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(x2002, pad.t); ctx.lineTo(x2002, H - pad.b); ctx.stroke();
+      ctx.restore();
 
       // Bars
       counts.forEach((c, i) => {
         const x = pad.l + i * bw;
         const y = yC(c);
-        ctx.fillStyle = hoverIdx === i ? "#1b4965" : (years[i] <= 2001 ? "rgba(217,119,6,0.45)" : "rgba(27,73,101,0.35)");
+        const isVint = years[i] <= 2001;
+        ctx.fillStyle = hoverIdx === i
+          ? (isVint ? "#b45309" : "#1b4965")
+          : (isVint ? "rgba(217,119,6,0.60)" : "rgba(27,73,101,0.52)");
         ctx.fillRect(x + 1, y, Math.max(2, bw - 2), H - pad.b - y);
       });
 
-      // Photo rate line
-      ctx.strokeStyle = "#b91c1c";
-      ctx.lineWidth = 2.3;
-      ctx.beginPath();
-      photos.forEach((p, i) => {
-        const x = pad.l + (i + 0.5) * bw;
-        const y = yP(p);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
       // Legend
       ctx.font = "600 10px Inter, sans-serif";
-      ctx.fillStyle = "#1b4965"; ctx.textAlign = "left";
-      ctx.fillText("■ Annual Design Patent Grants (left axis)", pad.l, 17);
-      ctx.fillStyle = "#b91c1c";
-      ctx.fillText("— Photo-Like Sheet Rate % (right axis)", pad.l + 245, 17);
+      ctx.fillStyle = "#b45309"; ctx.textAlign = "left";
+      ctx.fillText("■ 1976–2001 Microfilm / PDF Scans", pad.l, 17);
+      ctx.fillStyle = "#1b4965";
+      ctx.fillText("■ 2002–2026 Born-Digital CAD", pad.l + 220, 17);
 
       // X ticks
       ctx.font = "10px JetBrains Mono, monospace";
@@ -451,9 +443,9 @@
         document.getElementById("chartBSub").textContent = "Across 8,000 unseen 2020–26 queries: fraction of true USPTO Examiner citations recovered in Top-100 causal results, binned by cited patent grant year (1976–2025).";
         document.getElementById("chartBFootnote").innerHTML = "<strong>Double collapse exposed:</strong> Vanilla SimCLR drops sharply on pre-2002 vintage citations (Era Shortcut Trap), while <strong>#1 Re-ID (Triplet + Era)</strong> collapses across <em>every</em> decade due to false-negative repulsion. <strong>Ours</strong> dominates across the full 51-year span.";
       } else {
-        document.getElementById("chartBTitle").textContent = "(B) 51-Year Archive Scale & Photographic Confound (1976–2026)";
-        document.getElementById("chartBSub").textContent = "Annual USPTO design patent grants (left, rising ~10×) alongside continuous-tone photographic-sheet prevalence (right, rising from 0.8% pre-2002 to ~10% in 2020–26).";
-        document.getElementById("chartBFootnote").innerHTML = "<strong>Why calibrated photo filtering matters:</strong> Unfiltered photographic renders surge 12× after 2002, creating a secondary era confound removed cleanly by our DINOv2+physics screen (ROC-AUC = 0.984).";
+        document.getElementById("chartBTitle").textContent = "(B) 51-Year Archive Growth Across the 2002 Transition (1976–2026)";
+        document.getElementById("chartBSub").textContent = "Annual U.S. design patent grants standardized in our 918,019-patent archive — rising nearly 10× from 1976 to 2025–2026 across the 2002 microfilm-to-CAD boundary.";
+        document.getElementById("chartBFootnote").innerHTML = "<strong>Why era-invariance is essential:</strong> Post-2002 born-digital CAD grants outnumber 1976–2001 microfilm/PDF grants by more than 4:1, amplifying era-shortcut bias whenever shuffled batches mix eras.";
       }
       renderChartB(null);
     });
@@ -477,12 +469,13 @@
       });
       bTip.innerHTML = lines.join("<br/>");
     } else {
-      const padL = 54, padR = 50;
+      const padL = 54, padR = 22;
       const frac = (rx - padL) / (bCanvas.width - padL - padR);
       if (frac < 0 || frac > 1) { bTip.classList.add("hidden"); renderChartB(null); return; }
       const idx = Math.min(TS.years.length - 1, Math.max(0, Math.floor(frac * TS.years.length)));
       renderChartB(idx);
-      bTip.innerHTML = `<strong>${TS.years[idx]}</strong><br/>Grants: <strong>${TS.counts[idx].toLocaleString()}</strong><br/>Photo-like sheets: <strong>${TS.photo_pct[idx].toFixed(2)}%</strong>`;
+      const eraLbl = TS.years[idx] <= 2001 ? "Microfilm/PDF Era" : "Born-Digital CAD Era";
+      bTip.innerHTML = `<strong>${TS.years[idx]}</strong> <span style="opacity:.75">(${eraLbl})</span><br/>Standardized grants: <strong>${TS.counts[idx].toLocaleString()}</strong>`;
     }
     bTip.classList.remove("hidden");
     const leftPx = Math.min(rect.width - 210, Math.max(8, e.clientX - rect.left + 12));
