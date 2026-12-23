@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261224g" />
+  <link rel="stylesheet" href="styles.css?v=20261224h" />
 </head>
 <body>
   <!-- Sticky Academic Header -->
@@ -148,45 +148,89 @@
           </div>
         </div>
 
-        <!-- Dual Time-Series Charts -->
+        <!-- 2x2 Interactive Time-Series Proof of the Era Shortcut Trap -->
         <div class="charts-two-col">
-          <!-- Chart A: 1976-2026 Annual Background Cosine Drift -->
+          <!-- Panel (A): Physical Cause — 51-Year Ink Darkness Break (Toggle: Annual Grants) -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>
-                <h3>(A) 51-Year Era Drift Time Series (1976–2026)</h3>
-                <p class="chart-sub">Mean background cosine similarity from 2,000 unseen 2020–26 queries to random pure-line-art patents in each year (centered at 2020–26 = 0.00). Flat = era-invariant.</p>
+                <h3 id="chartATitle">(A) Physical Input Break: Line-Art Ink Darkness (1976–2026)</h3>
+                <p class="chart-sub" id="chartASub">Mean dark-ink coverage (%) across all pure line-art patents per year. Pre-2002 scans average 5.44% ink (peaking at 6.9%) vs. 1.71% in 2026 CAD drawings (&gt;3&times; lighter).</p>
+              </div>
+              <div class="tab-switch">
+                <button class="tab-btn active" data-charta="ink">Ink Darkness</button>
+                <button class="tab-btn" data-charta="grants">Annual Grants</button>
+              </div>
+            </div>
+            <div class="canvas-chart-wrap">
+              <canvas id="chartACanvas" width="640" height="320"></canvas>
+              <div id="chartATooltip" class="chart-tooltip hidden"></div>
+            </div>
+            <p class="chart-footnote" id="chartAFootnote">
+              <strong>Why &ldquo;left looks darker than right&rdquo; matters:</strong> That ink-weight shift is archive-wide across 51 years. Standard contrastive models exploit ink darkness as a shortcut to separate eras instead of matching 3D shape.
+            </p>
+          </div>
+
+          <!-- Panel (B): Spurious +59% to +254% Structural Break in 51-Year Design Crowding -->
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>(B) Fake Structural Break in 51-Year &ldquo;Design Crowding&rdquo;</h3>
+                <p class="chart-sub">Within-year mean pairwise cosine deviation (% vs. 2015–2026 CAD baseline, 1,000 pure line-art patents/yr)&mdash;the longitudinal crowding measure used in design economics.</p>
+              </div>
+            </div>
+            <div class="series-toggles" id="crowdToggles">
+              <button class="toggle-chip active" data-series="v2l_van" style="--chip-color:#B91C1C;">DINOv2-L Vanilla (r=+0.59)</button>
+              <button class="toggle-chip active" data-series="h_van" style="--chip-color:#EA580C;">DINOv3-H+ Vanilla (r=+0.50)</button>
+              <button class="toggle-chip active" data-series="h_ours" style="--chip-color:#1B4965;">Ours: H+ Deb+Era (r=&minus;0.07)</button>
+              <button class="toggle-chip active" data-series="cnxt_ours" style="--chip-color:#15803D;">Ours: CNXT-L Deb+Era (r=+0.05)</button>
+            </div>
+            <div class="canvas-chart-wrap">
+              <canvas id="crowdChart" width="640" height="295"></canvas>
+              <div id="crowdTooltip" class="chart-tooltip hidden"></div>
+            </div>
+            <p class="chart-footnote">
+              <strong>Spurious era spike exposed:</strong> Vanilla SimCLR produces a massive <strong>+59% to +254% fake pre-2002 crowding spike</strong> that mirrors raw ink darkness (click chips above to toggle/zoom). <strong>Ours</strong> flattens the 51-year curve to ~0% (zero ink correlation).
+            </p>
+          </div>
+
+          <!-- Panel (C): True Examiner-Cited Twin Similarity Collapse OR Background Cosine Drift -->
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3 id="chartCTitle">(C) Similarity Collapse on True Examiner-Cited Twins (1976–2025)</h3>
+                <p class="chart-sub" id="chartCSub">Cosine similarity between modern 2020–26 patents and their <em>actual USPTO Examiner-cited prior art</em> by cited year (indexed to 2020–25 = 100%).</p>
+              </div>
+              <div class="tab-switch">
+                <button class="tab-btn active" data-chartc="exsim">Examiner Twins (%)</button>
+                <button class="tab-btn" data-chartc="drift">Background Drift</button>
               </div>
             </div>
             <div class="series-toggles" id="eraDriftToggles">
               <button class="toggle-chip active" data-series="v2l_van" style="--chip-color:#B91C1C;">DINOv2-L Vanilla SimCLR</button>
               <button class="toggle-chip active" data-series="h_van" style="--chip-color:#EA580C;">DINOv3-H+ Vanilla SimCLR</button>
-              <button class="toggle-chip active" data-series="h_ours" style="--chip-color:#1B4965;">Ours: DINOv3-H+ Debiased + Era</button>
-              <button class="toggle-chip active" data-series="cnxt_ours" style="--chip-color:#15803D;">Ours: CNXT-L Debiased + Era</button>
+              <button class="toggle-chip active" data-series="h_ours" style="--chip-color:#1B4965;">Ours: DINOv3-H+ Deb+Era</button>
+              <button class="toggle-chip active" data-series="cnxt_ours" style="--chip-color:#15803D;">Ours: CNXT-L Deb+Era</button>
             </div>
             <div class="canvas-chart-wrap">
-              <canvas id="eraDriftChart" width="640" height="330"></canvas>
+              <canvas id="eraDriftChart" width="640" height="295"></canvas>
               <div id="eraDriftTooltip" class="chart-tooltip hidden"></div>
             </div>
-            <p class="chart-footnote">
-              <strong>Key takeaway:</strong> Both Vanilla SimCLR models drop sharply at <strong>2002</strong> (&minus;0.047 to &minus;0.078 artificial penalty against pre-2002 patents). Adding false-negative debiasing + <code>Era-Batch</code> flattens the entire 51-year curve back to ~0.00.
+            <p class="chart-footnote" id="chartCFootnote">
+              <strong>Real prior-art twins penalized by 30%–55%:</strong> Even on verified examiner-cited visual matches, Vanilla SimCLR drops down to <strong>45.5%–66.9%</strong> on pre-2002 citations, while <strong>Ours</strong> retains <strong>89%–90%</strong> across all 50 years.
             </p>
           </div>
 
-          <!-- Chart B: Switchable Examiner Recall by Cited Era OR 51-Year Archive Scale -->
+          <!-- Panel (D): Downstream Collapse — Examiner Prior-Art Recall@100 by Cited Era -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>
-                <h3 id="chartBTitle">(B) Examiner Prior-Art Recall@100 by Cited Grant Era</h3>
+                <h3 id="chartBTitle">(D) Downstream Damage: Examiner Recall@100 by Cited Era</h3>
                 <p class="chart-sub" id="chartBSub">Across 8,000 unseen 2020–26 queries: fraction of true USPTO Examiner citations recovered in Top-100 causal results, binned by cited patent grant year (1976–2025).</p>
-              </div>
-              <div class="tab-switch">
-                <button class="tab-btn active" data-chartb="recall">Examiner Recall</button>
-                <button class="tab-btn" data-chartb="archive">Annual Grants</button>
               </div>
             </div>
             <div class="canvas-chart-wrap">
-              <canvas id="chartBCanvas" width="640" height="356"></canvas>
+              <canvas id="chartBCanvas" width="640" height="335"></canvas>
               <div id="chartBTooltip" class="chart-tooltip hidden"></div>
             </div>
             <p class="chart-footnote" id="chartBFootnote">
@@ -512,7 +556,7 @@
     </div>
   </footer>
 
-  <script src="data/site_data.js?v=20261224g"></script>
-  <script src="app.js?v=20261224g"></script>
+  <script src="data/site_data.js?v=20261224h"></script>
+  <script src="app.js?v=20261224h"></script>
 </body>
 </html>

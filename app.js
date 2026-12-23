@@ -105,7 +105,6 @@
   drawEraAsset("sampleModernZoom", "assets/figs/era_2024_zoom4x.webp?v=20261224g");
 
   const TS = DATA.timeseries;
-  const activeEraSeries = new Set(["v2l_van", "h_van", "h_ours", "cnxt_ours"]);
   const ERA_SERIES_META = [
     { key: "v2l_van", label: "DINOv2-L Vanilla SimCLR", color: "#B91C1C", dash: [5, 3], width: 2.2 },
     { key: "h_van", label: "DINOv3-H+ Vanilla SimCLR", color: "#EA580C", dash: [4, 3], width: 2.2 },
@@ -113,12 +112,213 @@
     { key: "cnxt_ours", label: "Ours: CNXT-L Deb+Era", color: "#15803D", dash: [], width: 2.4 },
   ];
 
-  function renderEraDriftChart(hoverIdx = null) {
-    const canvas = document.getElementById("eraDriftChart");
+  // ---- Panel (A): Physical Ink Darkness Break (1976-2026) OR Annual Grants ----
+  let chartAMode = "ink";
+  function renderChartA(hoverIdx = null) {
+    const canvas = document.getElementById("chartACanvas");
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const W = canvas.width;
-    const H = canvas.height;
-    const pad = { l: 56, r: 18, t: 22, b: 36 };
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    const years = TS.years;
+    const n = years.length;
+    const pad = { l: 54, r: 20, t: 28, b: 36 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+
+    if (chartAMode === "ink") {
+      const vals = TS.ink_pct;
+      const yMin = 0, yMax = 7.6;
+      const xOf = (i) => pad.l + (i / (n - 1)) * pw;
+      const yOf = (v) => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+      // Shaded vintage zone
+      const x2002 = xOf(2002 - 1976);
+      ctx.fillStyle = "rgba(254, 243, 199, 0.42)";
+      ctx.fillRect(pad.l, pad.t, x2002 - pad.l, ph);
+
+      // Horizontal grid
+      ctx.font = "10px JetBrains Mono, monospace";
+      ctx.textAlign = "right";
+      [0, 2, 4, 6].forEach((tv) => {
+        const y = yOf(tv);
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+        ctx.fillStyle = "#4b5563";
+        ctx.fillText(`${tv}%`, pad.l - 7, y + 3.5);
+      });
+
+      // Era mean reference dashes (5.44% pre-2002 vs 2.68% post-2002)
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "rgba(180, 83, 9, 0.65)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(5.44)); ctx.lineTo(x2002, yOf(5.44)); ctx.stroke();
+      ctx.strokeStyle = "rgba(27, 73, 101, 0.65)";
+      ctx.beginPath(); ctx.moveTo(x2002, yOf(2.68)); ctx.lineTo(W - pad.r, yOf(2.68)); ctx.stroke();
+      ctx.restore();
+
+      ctx.font = "600 9.8px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#92400e";
+      ctx.fillText("1976–2001 Scans (Mean 5.44% ink)", pad.l + 8, pad.t + 14);
+      ctx.fillStyle = "#1b4965";
+      ctx.fillText("2002–2026 CAD (Mean 2.68% → 1.71%)", x2002 + 8, pad.t + 14);
+
+      // Vertical 2002 boundary
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x2002, pad.t); ctx.lineTo(x2002, H - pad.b); ctx.stroke();
+      ctx.restore();
+
+      // Area fill + ink darkness line
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = xOf(i), y = yOf(v);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(xOf(n - 1), yOf(0));
+      ctx.lineTo(xOf(0), yOf(0));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(180, 83, 9, 0.12)";
+      ctx.fill();
+
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = xOf(i), y = yOf(v);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // X ticks & Y label
+      ctx.font = "10px JetBrains Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#4b5563";
+      [1976, 1985, 1995, 2002, 2010, 2018, 2026].forEach((yr) => {
+        ctx.fillText(String(yr), xOf(yr - 1976), H - pad.b + 16);
+      });
+      ctx.save();
+      ctx.translate(14, pad.t + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.font = "600 10.5px Inter, sans-serif";
+      ctx.fillStyle = "#374151";
+      ctx.fillText("Mean Canvas Ink Coverage (%)", 0, 0);
+      ctx.restore();
+
+      if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n) {
+        const hx = xOf(hoverIdx), hy = yOf(vals[hoverIdx]);
+        ctx.strokeStyle = "rgba(17,24,39,0.28)";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, H - pad.b); ctx.stroke();
+        ctx.fillStyle = "#92400e";
+        ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      const counts = TS.counts;
+      const maxC = 72000;
+      const bw = pw / n;
+      const yC = (c) => pad.t + ((maxC - c) / maxC) * ph;
+
+      ctx.font = "10px JetBrains Mono, monospace";
+      [0, 20000, 40000, 60000].forEach((c) => {
+        const y = yC(c);
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+        ctx.fillStyle = "#4b5563"; ctx.textAlign = "right";
+        ctx.fillText(`${c / 1000}k`, pad.l - 6, y + 3.5);
+      });
+
+      const x2002 = pad.l + (2002 - 1976) * bw;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(x2002, pad.t); ctx.lineTo(x2002, H - pad.b); ctx.stroke();
+      ctx.restore();
+
+      counts.forEach((c, i) => {
+        const x = pad.l + i * bw;
+        const y = yC(c);
+        const isVint = years[i] <= 2001;
+        ctx.fillStyle = hoverIdx === i
+          ? (isVint ? "#b45309" : "#1b4965")
+          : (isVint ? "rgba(217,119,6,0.60)" : "rgba(27,73,101,0.52)");
+        ctx.fillRect(x + 1, y, Math.max(2, bw - 2), H - pad.b - y);
+      });
+
+      ctx.font = "600 10px Inter, sans-serif";
+      ctx.fillStyle = "#b45309"; ctx.textAlign = "left";
+      ctx.fillText("■ 1976–2001 Microfilm / PDF Scans", pad.l, 16);
+      ctx.fillStyle = "#1b4965";
+      ctx.fillText("■ 2002–2026 Born-Digital CAD", pad.l + 215, 16);
+
+      ctx.font = "10px JetBrains Mono, monospace";
+      ctx.fillStyle = "#4b5563"; ctx.textAlign = "center";
+      [1976, 1985, 1995, 2002, 2010, 2018, 2026].forEach((yr) => {
+        ctx.fillText(String(yr), pad.l + ((yr - 1976) + 0.5) * bw, H - pad.b + 16);
+      });
+    }
+  }
+
+  document.querySelectorAll("[data-charta]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-charta]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      chartAMode = btn.dataset.charta;
+      if (chartAMode === "ink") {
+        document.getElementById("chartATitle").textContent = "(A) Physical Input Break: Line-Art Ink Darkness (1976–2026)";
+        document.getElementById("chartASub").textContent = "Mean dark-ink coverage (%) across all pure line-art patents per year. Pre-2002 scans average 5.44% ink (peaking at 6.9%) vs. 1.71% in 2026 CAD drawings (>3× lighter).";
+        document.getElementById("chartAFootnote").innerHTML = "<strong>Why “left looks darker than right” matters:</strong> That ink-weight shift is archive-wide across 51 years. Standard contrastive models exploit ink darkness as a shortcut to separate eras instead of matching 3D shape.";
+      } else {
+        document.getElementById("chartATitle").textContent = "(A) 51-Year Archive Scale Across the 2002 Transition (1976–2026)";
+        document.getElementById("chartASub").textContent = "Annual U.S. design patent grants standardized in our 918,019-patent archive — rising nearly 10× from 1976 to 2025–2026 across the 2002 microfilm-to-CAD boundary.";
+        document.getElementById("chartAFootnote").innerHTML = "<strong>Why era-invariance is essential:</strong> Post-2002 born-digital CAD grants outnumber 1976–2001 microfilm/PDF grants by more than 4:1, amplifying era-shortcut bias whenever shuffled batches mix eras.";
+      }
+      renderChartA(null);
+    });
+  });
+
+  const aCanvas = document.getElementById("chartACanvas");
+  const aTip = document.getElementById("chartATooltip");
+  if (aCanvas) {
+    aCanvas.addEventListener("mousemove", (e) => {
+      const rect = aCanvas.getBoundingClientRect();
+      const rx = ((e.clientX - rect.left) / rect.width) * aCanvas.width;
+      const padL = 54, padR = 20;
+      const frac = (rx - padL) / (aCanvas.width - padL - padR);
+      if (frac < 0 || frac > 1) { aTip.classList.add("hidden"); renderChartA(null); return; }
+      const idx = Math.min(TS.years.length - 1, Math.max(0, Math.round(frac * (TS.years.length - 1))));
+      renderChartA(idx);
+      const yr = TS.years[idx];
+      const eraLbl = yr <= 2001 ? "Microfilm/PDF Era" : "Born-Digital CAD Era";
+      aTip.innerHTML = chartAMode === "ink"
+        ? `<strong>${yr}</strong> <span style="opacity:.75">(${eraLbl})</span><br/>Mean ink coverage: <strong>${TS.ink_pct[idx].toFixed(2)}%</strong><br/>Grants: <strong>${TS.counts[idx].toLocaleString()}</strong>`
+        : `<strong>${yr}</strong> <span style="opacity:.75">(${eraLbl})</span><br/>Standardized grants: <strong>${TS.counts[idx].toLocaleString()}</strong><br/>Mean ink coverage: <strong>${TS.ink_pct[idx].toFixed(2)}%</strong>`;
+      aTip.classList.remove("hidden");
+      aTip.style.left = `${Math.min(rect.width - 210, Math.max(8, e.clientX - rect.left + 12))}px`;
+      aTip.style.top = "30px";
+    });
+    aCanvas.addEventListener("mouseleave", () => { aTip.classList.add("hidden"); renderChartA(null); });
+  }
+
+  // ---- Panel (B): Spurious Structural Break in 51-Year "Design Crowding" ----
+  const activeCrowdSeries = new Set(["v2l_van", "h_van", "h_ours", "cnxt_ours"]);
+  function renderCrowdChart(hoverIdx = null) {
+    const canvas = document.getElementById("crowdChart");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 56, r: 18, t: 22, b: 34 };
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
 
@@ -128,8 +328,160 @@
 
     const years = TS.years;
     const n = years.length;
-    const yMin = -0.125;
-    const yMax = 0.015;
+    // Dynamic Y bounds based on active series so clicking off DINOv2-L zooms straight into H+ vs Ours!
+    let maxActive = 20;
+    ERA_SERIES_META.forEach((s) => {
+      if (activeCrowdSeries.has(s.key)) maxActive = Math.max(maxActive, ...TS.crowding_pct_dev[s.key]);
+    });
+    const yMin = -20;
+    const yMax = maxActive > 100 ? 275 : (maxActive > 40 ? 70 : 26);
+    const yStep = yMax > 100 ? 50 : (yMax > 40 ? 20 : 10);
+    const xOf = (i) => pad.l + (i / (n - 1)) * pw;
+    const yOf = (v) => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+    const x2002 = xOf(2002 - 1976);
+    ctx.fillStyle = "rgba(254, 243, 199, 0.42)";
+    ctx.fillRect(pad.l, pad.t, x2002 - pad.l, ph);
+
+    ctx.font = "600 10px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#92400e";
+    ctx.fillText("Pre-2002 Scans (Fake Spike)", pad.l + 8, pad.t + 14);
+    ctx.fillStyle = "#1b4965";
+    ctx.fillText("2002–2026 CAD Baseline", x2002 + 8, pad.t + 14);
+
+    // Grid
+    ctx.font = "10px JetBrains Mono, monospace";
+    ctx.textAlign = "right";
+    for (let tv = 0; tv <= yMax; tv += yStep) {
+      const y = yOf(tv);
+      ctx.strokeStyle = tv === 0 ? "#6b7280" : "#e5e7eb";
+      ctx.lineWidth = tv === 0 ? 1.15 : 0.8;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillStyle = "#4b5563";
+      ctx.fillText(`${tv > 0 ? "+" : ""}${tv}%`, pad.l - 7, y + 3.5);
+    }
+
+    // 2002 line
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#b45309";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x2002, pad.t); ctx.lineTo(x2002, H - pad.b); ctx.stroke();
+    ctx.restore();
+
+    // X ticks
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#4b5563";
+    [1976, 1985, 1995, 2002, 2010, 2018, 2026].forEach((yr) => {
+      ctx.fillText(String(yr), xOf(yr - 1976), H - pad.b + 16);
+    });
+
+    // Y title
+    ctx.save();
+    ctx.translate(14, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = "600 10px Inter, sans-serif";
+    ctx.fillStyle = "#374151";
+    ctx.fillText("Crowding Deviation vs. CAD (%)", 0, 0);
+    ctx.restore();
+
+    ERA_SERIES_META.forEach((s) => {
+      if (!activeCrowdSeries.has(s.key)) return;
+      const vals = TS.crowding_pct_dev[s.key];
+      ctx.save();
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width;
+      ctx.setLineDash(s.dash);
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = xOf(i), y = yOf(v);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n) {
+      const hx = xOf(hoverIdx);
+      ctx.strokeStyle = "rgba(17,24,39,0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, H - pad.b); ctx.stroke();
+      ERA_SERIES_META.forEach((s) => {
+        if (!activeCrowdSeries.has(s.key)) return;
+        const v = TS.crowding_pct_dev[s.key][hoverIdx];
+        ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(hx, yOf(v), 4, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+  }
+
+  const crowdToggleEl = document.getElementById("crowdToggles");
+  if (crowdToggleEl) {
+    crowdToggleEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".toggle-chip");
+      if (!btn) return;
+      const key = btn.dataset.series;
+      if (activeCrowdSeries.has(key) && activeCrowdSeries.size > 1) {
+        activeCrowdSeries.delete(key);
+        btn.classList.remove("active");
+      } else {
+        activeCrowdSeries.add(key);
+        btn.classList.add("active");
+      }
+      renderCrowdChart();
+    });
+  }
+  const crowdCanvas = document.getElementById("crowdChart");
+  const crowdTip = document.getElementById("crowdTooltip");
+  if (crowdCanvas) {
+    crowdCanvas.addEventListener("mousemove", (e) => {
+      const rect = crowdCanvas.getBoundingClientRect();
+      const rx = ((e.clientX - rect.left) / rect.width) * crowdCanvas.width;
+      const padL = 56, padR = 18;
+      const frac = (rx - padL) / (crowdCanvas.width - padL - padR);
+      if (frac < 0 || frac > 1) { crowdTip.classList.add("hidden"); renderCrowdChart(null); return; }
+      const idx = Math.round(frac * (TS.years.length - 1));
+      renderCrowdChart(idx);
+      const yr = TS.years[idx];
+      const lines = [`<strong>${yr}</strong> <span style="opacity:.75">(Ink: ${TS.ink_pct[idx].toFixed(2)}%)</span>`];
+      ERA_SERIES_META.forEach((s) => {
+        if (!activeCrowdSeries.has(s.key)) return;
+        const v = TS.crowding_pct_dev[s.key][idx];
+        lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${v >= 0 ? "+" : ""}${v.toFixed(1)}%</strong>`);
+      });
+      crowdTip.innerHTML = lines.join("<br/>");
+      crowdTip.classList.remove("hidden");
+      crowdTip.style.left = `${Math.min(rect.width - 215, Math.max(8, e.clientX - rect.left + 12))}px`;
+      crowdTip.style.top = "26px";
+    });
+    crowdCanvas.addEventListener("mouseleave", () => { crowdTip.classList.add("hidden"); renderCrowdChart(null); });
+  }
+
+  // ---- Panel (C): True Examiner-Cited Twin Similarity Retention (%) OR Background Cosine Drift ----
+  let chartCMode = "exsim";
+  const activeEraSeries = new Set(["v2l_van", "h_van", "h_ours", "cnxt_ours"]);
+
+  function renderEraDriftChart(hoverIdx = null) {
+    const canvas = document.getElementById("eraDriftChart");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    const pad = { l: 56, r: 18, t: 22, b: 34 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    const isEx = chartCMode === "exsim";
+    const years = isEx ? TS.examiner_years : TS.years;
+    const dataMap = isEx ? TS.examiner_sim_retention : TS.era_delta;
+    const n = years.length;
+    const yMin = isEx ? 40 : -0.125;
+    const yMax = isEx ? 106 : 0.015;
     const xOf = (i) => pad.l + (i / (n - 1)) * pw;
     const yOf = (v) => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
 
@@ -139,25 +491,27 @@
     ctx.fillRect(pad.l, pad.t, x2002 - pad.l, ph);
 
     ctx.fillStyle = "#92400e";
-    ctx.font = "600 10.5px Inter, sans-serif";
-    ctx.fillText("1976–2001 Microfilm / PDF Scans", pad.l + 8, pad.t + 15);
+    ctx.font = "600 10px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("1976–2001 Microfilm / PDF Scans", pad.l + 8, pad.t + 14);
     ctx.fillStyle = "#1b4965";
-    ctx.fillText("2002–2026 Born-Digital CAD", x2002 + 8, pad.t + 15);
+    ctx.fillText("2002–2026 Born-Digital CAD", x2002 + 8, pad.t + 14);
 
     // Horizontal grid & Y labels
-    const yTicks = [-0.12, -0.09, -0.06, -0.03, 0.0];
-    ctx.font = "10.5px JetBrains Mono, monospace";
+    const yTicks = isEx ? [45, 60, 75, 90, 100] : [-0.12, -0.09, -0.06, -0.03, 0.0];
+    ctx.font = "10px JetBrains Mono, monospace";
     ctx.textAlign = "right";
     yTicks.forEach((tv) => {
       const y = yOf(tv);
-      ctx.strokeStyle = tv === 0 ? "#6b7280" : "#e5e7eb";
-      ctx.lineWidth = tv === 0 ? 1.1 : 0.8;
+      const isRef = isEx ? (tv === 100) : (tv === 0);
+      ctx.strokeStyle = isRef ? "#6b7280" : "#e5e7eb";
+      ctx.lineWidth = isRef ? 1.15 : 0.8;
       ctx.beginPath();
       ctx.moveTo(pad.l, y);
       ctx.lineTo(W - pad.r, y);
       ctx.stroke();
       ctx.fillStyle = "#4b5563";
-      ctx.fillText((tv >= 0 ? "+" : "") + tv.toFixed(2), pad.l - 7, y + 3.5);
+      ctx.fillText(isEx ? `${tv}%` : ((tv >= 0 ? "+" : "") + tv.toFixed(2)), pad.l - 7, y + 3.5);
     });
 
     // Vertical 2002 shift line
@@ -174,25 +528,25 @@
     // X ticks
     ctx.textAlign = "center";
     ctx.fillStyle = "#4b5563";
-    [1976, 1985, 1995, 2002, 2010, 2018, 2026].forEach((yr) => {
-      const x = xOf(yr - 1976);
-      ctx.fillText(String(yr), x, H - pad.b + 16);
+    const xTicks = isEx ? [1976, 1985, 1995, 2002, 2010, 2018, 2025] : [1976, 1985, 1995, 2002, 2010, 2018, 2026];
+    xTicks.forEach((yr) => {
+      ctx.fillText(String(yr), xOf(yr - 1976), H - pad.b + 16);
     });
 
     // Y-axis title
     ctx.save();
     ctx.translate(14, pad.t + ph / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.font = "600 10.5px Inter, sans-serif";
+    ctx.font = "600 10px Inter, sans-serif";
     ctx.fillStyle = "#374151";
     ctx.textAlign = "center";
-    ctx.fillText("Δ Cosine vs. 2020–26 Mean", 0, 0);
+    ctx.fillText(isEx ? "Examiner-Twin Sim (% of 2020–25)" : "Δ Background Cosine vs. 2020–26", 0, 0);
     ctx.restore();
 
     // Plot active series
     ERA_SERIES_META.forEach((s) => {
       if (!activeEraSeries.has(s.key)) return;
-      const vals = TS.era_delta[s.key];
+      const vals = dataMap[s.key];
       ctx.save();
       ctx.strokeStyle = s.color;
       ctx.lineWidth = s.width;
@@ -219,7 +573,7 @@
       ctx.stroke();
       ERA_SERIES_META.forEach((s) => {
         if (!activeEraSeries.has(s.key)) return;
-        const v = TS.era_delta[s.key][hoverIdx];
+        const v = dataMap[s.key][hoverIdx];
         ctx.fillStyle = s.color;
         ctx.beginPath();
         ctx.arc(hx, yOf(v), 4, 0, Math.PI * 2);
@@ -227,6 +581,24 @@
       });
     }
   }
+
+  document.querySelectorAll("[data-chartc]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-chartc]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      chartCMode = btn.dataset.chartc;
+      if (chartCMode === "exsim") {
+        document.getElementById("chartCTitle").textContent = "(C) Similarity Collapse on True Examiner-Cited Twins (1976–2025)";
+        document.getElementById("chartCSub").innerHTML = "Cosine similarity between modern 2020–26 patents and their <em>actual USPTO Examiner-cited prior art</em> by cited year (indexed to 2020–25 = 100%).";
+        document.getElementById("chartCFootnote").innerHTML = "<strong>Real prior-art twins penalized by 30%–55%:</strong> Even on verified examiner-cited visual matches, Vanilla SimCLR drops down to <strong>45.5%–66.9%</strong> on pre-2002 citations, while <strong>Ours</strong> retains <strong>89%–90%</strong> across all 50 years.";
+      } else {
+        document.getElementById("chartCTitle").textContent = "(C) 51-Year Background Cosine Drift Cliff (1976–2026)";
+        document.getElementById("chartCSub").textContent = "Mean background cosine similarity from 2,000 unseen 2020–26 queries to random pure-line-art patents in each year (centered at 2020–26 = 0.00). Flat = era-invariant.";
+        document.getElementById("chartCFootnote").innerHTML = "<strong>2002 digitization cliff:</strong> Both Vanilla SimCLR models drop sharply at <strong>2002</strong> (&minus;0.047 to &minus;0.078 artificial penalty against pre-2002 patents). Adding false-negative debiasing + <code>Era-Batch</code> flattens the curve back to ~0.00.";
+      }
+      renderEraDriftChart(null);
+    });
+  });
 
   // Era drift toggles & hover tooltip
   document.getElementById("eraDriftToggles").addEventListener("click", (e) => {
@@ -255,15 +627,20 @@
       renderEraDriftChart(null);
       return;
     }
-    const idx = Math.round(frac * (TS.years.length - 1));
+    const isEx = chartCMode === "exsim";
+    const years = isEx ? TS.examiner_years : TS.years;
+    const dataMap = isEx ? TS.examiner_sim_retention : TS.era_delta;
+    const idx = Math.round(frac * (years.length - 1));
     renderEraDriftChart(idx);
-    const yr = TS.years[idx];
+    const yr = years[idx];
     const eraTag = yr <= 2001 ? "Microfilm/PDF Era" : "Born-Digital CAD Era";
-    const lines = [`<strong>${yr}</strong> <span style="opacity:.75">(${eraTag})</span>`];
+    const lines = [`<strong>${isEx ? "Cited " : ""}${yr}</strong> <span style="opacity:.75">(${eraTag})</span>`];
     ERA_SERIES_META.forEach((s) => {
       if (!activeEraSeries.has(s.key)) return;
-      const v = TS.era_delta[s.key][idx];
-      lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${v >= 0 ? "+" : ""}${v.toFixed(4)}</strong>`);
+      const v = dataMap[s.key][idx];
+      lines.push(isEx
+        ? `<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${v.toFixed(1)}%</strong>`
+        : `<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${v >= 0 ? "+" : ""}${v.toFixed(4)}</strong>`);
     });
     eraTip.innerHTML = lines.join("<br/>");
     eraTip.classList.remove("hidden");
@@ -276,8 +653,7 @@
     renderEraDriftChart(null);
   });
 
-  // Chart B: Examiner Recall@100 by Cited Era OR 51-Year Annual Grant Volume
-  let chartBMode = "recall";
+  // ---- Panel (D): Examiner Recall@100 by Cited Era ----
   const RECALL_SERIES = [
     { key: "ours", label: "Ours: DINOv3-H+ Deb+Era", color: "#1B4965", dash: [], width: 2.6 },
     { key: "arcface", label: "Ours: CNXT-L ArcFace+Era", color: "#15803D", dash: [], width: 2.1 },
@@ -294,205 +670,119 @@
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
 
-    if (chartBMode === "recall") {
-      const R = TS.recall_by_bin;
-      const n = R.labels.length;
-      const pad = { l: 50, r: 18, t: 36, b: 44 };
-      const pw = W - pad.l - pad.r;
-      const ph = H - pad.t - pad.b;
-      const maxVal = Math.ceil(Math.max(...R.ours, ...R.vanilla, ...R.arcface) / 5) * 5 + 2;
-      const xOf = (i) => pad.l + (i / (n - 1)) * pw;
-      const yOf = (v) => pad.t + ((maxVal - v) / maxVal) * ph;
+    const R = TS.recall_by_bin;
+    const n = R.labels.length;
+    const pad = { l: 50, r: 18, t: 36, b: 42 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+    const maxVal = Math.ceil(Math.max(...R.ours, ...R.vanilla, ...R.arcface) / 5) * 5 + 2;
+    const xOf = (i) => pad.l + (i / (n - 1)) * pw;
+    const yOf = (v) => pad.t + ((maxVal - v) / maxVal) * ph;
 
-      // Shade vintage 1976-2001 bins (indices 0..4)
-      const xSplit = (xOf(4) + xOf(5)) / 2;
-      ctx.fillStyle = "rgba(254, 243, 199, 0.42)";
-      ctx.fillRect(pad.l, pad.t, xSplit - pad.l, ph);
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = "#b45309";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(xSplit, pad.t);
-      ctx.lineTo(xSplit, H - pad.b);
-      ctx.stroke();
-      ctx.restore();
+    // Shade vintage 1976-2001 bins (indices 0..4)
+    const xSplit = (xOf(4) + xOf(5)) / 2;
+    ctx.fillStyle = "rgba(254, 243, 199, 0.42)";
+    ctx.fillRect(pad.l, pad.t, xSplit - pad.l, ph);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#b45309";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(xSplit, pad.t);
+    ctx.lineTo(xSplit, H - pad.b);
+    ctx.stroke();
+    ctx.restore();
 
-      ctx.font = "600 10px Inter, sans-serif";
-      ctx.fillStyle = "#92400e";
-      ctx.textAlign = "left";
-      ctx.fillText("Vintage 1976–2001 Cited Prior Art", pad.l + 6, pad.t + 14);
-      ctx.fillStyle = "#1b4965";
-      ctx.fillText("Modern 2002–2025", xSplit + 7, pad.t + 14);
+    ctx.font = "600 10px Inter, sans-serif";
+    ctx.fillStyle = "#92400e";
+    ctx.textAlign = "left";
+    ctx.fillText("Vintage 1976–2001 Cited Prior Art", pad.l + 6, pad.t + 14);
+    ctx.fillStyle = "#1b4965";
+    ctx.fillText("Modern 2002–2025", xSplit + 7, pad.t + 14);
 
-      // Legend row at top
-      let lx = pad.l;
-      ctx.font = "600 9.8px Inter, sans-serif";
-      RECALL_SERIES.forEach((s) => {
-        ctx.fillStyle = s.color;
-        ctx.fillRect(lx, 12, 12, 3.5);
-        ctx.fillStyle = "#374151";
-        ctx.fillText(s.label, lx + 16, 17);
-        lx += ctx.measureText(s.label).width + 26;
-      });
-
-      // Grid & Y labels
-      ctx.font = "10px JetBrains Mono, monospace";
-      ctx.textAlign = "right";
-      for (let v = 0; v <= maxVal; v += 5) {
-        const y = yOf(v);
-        ctx.strokeStyle = "#e5e7eb";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(pad.l, y);
-        ctx.lineTo(W - pad.r, y);
-        ctx.stroke();
-        ctx.fillStyle = "#4b5563";
-        ctx.fillText(`${v}%`, pad.l - 7, y + 3.5);
-      }
-
-      // X labels
-      ctx.textAlign = "center";
-      R.labels.forEach((lbl, i) => {
-        ctx.fillStyle = i <= 4 ? "#92400e" : "#4b5563";
-        ctx.fillText(lbl, xOf(i), H - pad.b + 16);
-      });
-
-      // Y title
-      ctx.save();
-      ctx.translate(14, pad.t + ph / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.font = "600 10.5px Inter, sans-serif";
+    // Legend row at top
+    let lx = pad.l;
+    ctx.font = "600 9.8px Inter, sans-serif";
+    RECALL_SERIES.forEach((s) => {
+      ctx.fillStyle = s.color;
+      ctx.fillRect(lx, 12, 12, 3.5);
       ctx.fillStyle = "#374151";
-      ctx.textAlign = "center";
-      ctx.fillText("Examiner Citation Recall@100 (%)", 0, 0);
-      ctx.restore();
-
-      RECALL_SERIES.forEach((s) => {
-        const vals = R[s.key];
-        ctx.save();
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = s.width;
-        ctx.setLineDash(s.dash);
-        ctx.beginPath();
-        vals.forEach((v, i) => {
-          const x = xOf(i), y = yOf(v);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.setLineDash([]);
-        vals.forEach((v, i) => {
-          ctx.fillStyle = s.color;
-          ctx.beginPath();
-          ctx.arc(xOf(i), yOf(v), hoverIdx === i ? 4.8 : 3.0, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.restore();
-      });
-    } else {
-      // 51-Year Annual U.S. Design Patent Grant Volume (1976-2026) colored by archival era
-      const years = TS.years;
-      const counts = TS.counts;
-      const n = years.length;
-      const pad = { l: 54, r: 22, t: 32, b: 38 };
-      const pw = W - pad.l - pad.r;
-      const ph = H - pad.t - pad.b;
-      const maxC = 72000;
-      const bw = pw / n;
-      const yC = (c) => pad.t + ((maxC - c) / maxC) * ph;
-
-      // Grid
-      ctx.font = "10px JetBrains Mono, monospace";
-      [0, 20000, 40000, 60000].forEach((c) => {
-        const y = yC(c);
-        ctx.strokeStyle = "#e5e7eb";
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-        ctx.fillStyle = "#4b5563"; ctx.textAlign = "right";
-        ctx.fillText(`${c / 1000}k`, pad.l - 6, y + 3.5);
-      });
-
-      // Vertical 2002 digitization boundary
-      const x2002 = pad.l + (2002 - 1976) * bw;
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = "#b45309";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.moveTo(x2002, pad.t); ctx.lineTo(x2002, H - pad.b); ctx.stroke();
-      ctx.restore();
-
-      // Bars
-      counts.forEach((c, i) => {
-        const x = pad.l + i * bw;
-        const y = yC(c);
-        const isVint = years[i] <= 2001;
-        ctx.fillStyle = hoverIdx === i
-          ? (isVint ? "#b45309" : "#1b4965")
-          : (isVint ? "rgba(217,119,6,0.60)" : "rgba(27,73,101,0.52)");
-        ctx.fillRect(x + 1, y, Math.max(2, bw - 2), H - pad.b - y);
-      });
-
-      // Legend
-      ctx.font = "600 10px Inter, sans-serif";
-      ctx.fillStyle = "#b45309"; ctx.textAlign = "left";
-      ctx.fillText("■ 1976–2001 Microfilm / PDF Scans", pad.l, 17);
-      ctx.fillStyle = "#1b4965";
-      ctx.fillText("■ 2002–2026 Born-Digital CAD", pad.l + 220, 17);
-
-      // X ticks
-      ctx.font = "10px JetBrains Mono, monospace";
-      ctx.fillStyle = "#4b5563"; ctx.textAlign = "center";
-      [1976, 1985, 1995, 2002, 2010, 2018, 2026].forEach((yr) => {
-        const x = pad.l + ((yr - 1976) + 0.5) * bw;
-        ctx.fillText(String(yr), x, H - pad.b + 16);
-      });
-    }
-  }
-
-  document.querySelectorAll("[data-chartb]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-chartb]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      chartBMode = btn.dataset.chartb;
-      if (chartBMode === "recall") {
-        document.getElementById("chartBTitle").textContent = "(B) Examiner Prior-Art Recall@100 by Cited Grant Era";
-        document.getElementById("chartBSub").textContent = "Across 8,000 unseen 2020–26 queries: fraction of true USPTO Examiner citations recovered in Top-100 causal results, binned by cited patent grant year (1976–2025).";
-        document.getElementById("chartBFootnote").innerHTML = "<strong>Double collapse exposed:</strong> Vanilla SimCLR drops sharply on pre-2002 vintage citations (Era Shortcut Trap), while <strong>#1 Re-ID (Triplet + Era)</strong> collapses across <em>every</em> decade due to false-negative repulsion. <strong>Ours</strong> dominates across the full 51-year span.";
-      } else {
-        document.getElementById("chartBTitle").textContent = "(B) 51-Year Archive Growth Across the 2002 Transition (1976–2026)";
-        document.getElementById("chartBSub").textContent = "Annual U.S. design patent grants standardized in our 918,019-patent archive — rising nearly 10× from 1976 to 2025–2026 across the 2002 microfilm-to-CAD boundary.";
-        document.getElementById("chartBFootnote").innerHTML = "<strong>Why era-invariance is essential:</strong> Post-2002 born-digital CAD grants outnumber 1976–2001 microfilm/PDF grants by more than 4:1, amplifying era-shortcut bias whenever shuffled batches mix eras.";
-      }
-      renderChartB(null);
+      ctx.fillText(s.label, lx + 16, 17);
+      lx += ctx.measureText(s.label).width + 26;
     });
-  });
+
+    // Grid & Y labels
+    ctx.font = "10px JetBrains Mono, monospace";
+    ctx.textAlign = "right";
+    for (let v = 0; v <= maxVal; v += 5) {
+      const y = yOf(v);
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y);
+      ctx.lineTo(W - pad.r, y);
+      ctx.stroke();
+      ctx.fillStyle = "#4b5563";
+      ctx.fillText(`${v}%`, pad.l - 7, y + 3.5);
+    }
+
+    // X labels
+    ctx.textAlign = "center";
+    R.labels.forEach((lbl, i) => {
+      ctx.fillStyle = i <= 4 ? "#92400e" : "#4b5563";
+      ctx.fillText(lbl, xOf(i), H - pad.b + 16);
+    });
+
+    // Y title
+    ctx.save();
+    ctx.translate(14, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = "600 10.5px Inter, sans-serif";
+    ctx.fillStyle = "#374151";
+    ctx.textAlign = "center";
+    ctx.fillText("Examiner Citation Recall@100 (%)", 0, 0);
+    ctx.restore();
+
+    RECALL_SERIES.forEach((s) => {
+      const vals = R[s.key];
+      ctx.save();
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width;
+      ctx.setLineDash(s.dash);
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = xOf(i), y = yOf(v);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+      vals.forEach((v, i) => {
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(xOf(i), yOf(v), hoverIdx === i ? 4.8 : 3.0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    });
+  }
 
   const bCanvas = document.getElementById("chartBCanvas");
   const bTip = document.getElementById("chartBTooltip");
   bCanvas.addEventListener("mousemove", (e) => {
     const rect = bCanvas.getBoundingClientRect();
     const rx = ((e.clientX - rect.left) / rect.width) * bCanvas.width;
-    if (chartBMode === "recall") {
-      const padL = 50, padR = 18;
-      const frac = (rx - padL) / (bCanvas.width - padL - padR);
-      if (frac < 0 || frac > 1) { bTip.classList.add("hidden"); renderChartB(null); return; }
-      const idx = Math.round(frac * (TS.recall_by_bin.labels.length - 1));
-      renderChartB(idx);
-      const R = TS.recall_by_bin;
-      const lines = [`<strong>Cited ${R.labels[idx]}</strong> <span style="opacity:.75">(${R.counts[idx].toLocaleString()} pairs)</span>`];
-      RECALL_SERIES.forEach((s) => {
-        lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${R[s.key][idx].toFixed(2)}%</strong>`);
-      });
-      bTip.innerHTML = lines.join("<br/>");
-    } else {
-      const padL = 54, padR = 22;
-      const frac = (rx - padL) / (bCanvas.width - padL - padR);
-      if (frac < 0 || frac > 1) { bTip.classList.add("hidden"); renderChartB(null); return; }
-      const idx = Math.min(TS.years.length - 1, Math.max(0, Math.floor(frac * TS.years.length)));
-      renderChartB(idx);
-      const eraLbl = TS.years[idx] <= 2001 ? "Microfilm/PDF Era" : "Born-Digital CAD Era";
-      bTip.innerHTML = `<strong>${TS.years[idx]}</strong> <span style="opacity:.75">(${eraLbl})</span><br/>Standardized grants: <strong>${TS.counts[idx].toLocaleString()}</strong>`;
-    }
+    const padL = 50, padR = 18;
+    const frac = (rx - padL) / (bCanvas.width - padL - padR);
+    if (frac < 0 || frac > 1) { bTip.classList.add("hidden"); renderChartB(null); return; }
+    const idx = Math.round(frac * (TS.recall_by_bin.labels.length - 1));
+    renderChartB(idx);
+    const R = TS.recall_by_bin;
+    const lines = [`<strong>Cited ${R.labels[idx]}</strong> <span style="opacity:.75">(${R.counts[idx].toLocaleString()} pairs)</span>`];
+    RECALL_SERIES.forEach((s) => {
+      lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${R[s.key][idx].toFixed(2)}%</strong>`);
+    });
+    bTip.innerHTML = lines.join("<br/>");
     bTip.classList.remove("hidden");
     const leftPx = Math.min(rect.width - 210, Math.max(8, e.clientX - rect.left + 12));
     bTip.style.left = `${leftPx}px`;
@@ -503,6 +793,8 @@
     renderChartB(null);
   });
 
+  renderChartA();
+  renderCrowdChart();
   renderEraDriftChart();
   renderChartB();
 
