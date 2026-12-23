@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261224d" />
+  <link rel="stylesheet" href="styles.css?v=20261224e" />
 </head>
 <body>
   <!-- Sticky Academic Header -->
@@ -184,10 +184,10 @@
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Section 2 &middot; Interactive Visual Retrieval Explorer</span>
-          <h2>Search 600 Curated U.S. Design Patents: USPTO Examiner Citations vs. Ours</h2>
+          <h2>Search 608 Curated U.S. Design Patents: USPTO Citations vs. Ours</h2>
           <p class="section-desc">
-            Explore <strong>600 U.S. design patents</strong> spanning <strong>all 33+ USPC design mainclasses (D01–D34 &amp; D99)</strong>, evaluated causally (strictly earlier grant dates <code>gdate &lt; q_gdate</code>) against the full 918,019-grant archive:
-            <strong>594 strictly unseen patents</strong> (including 100+ post-August-14-2025 zero-contamination grants and 50 iconic/most-cited landmarks like iPhone, iPad, AirPods, Crocs, Dyson, Tesla, and PS5) plus <strong>all 16 litigated &amp; complexity-pair patents from Chan, Hsu &amp; Tseng (<em>JFQA</em> 2026)</strong>.
+            Explore <strong>608 U.S. design patents</strong> spanning <strong>all 33 USPC design mainclasses (D01–D34 &amp; D99)</strong>, evaluated causally (strictly earlier grant dates <code>gdate &lt; q_gdate</code>) against the full 918,019-grant archive:
+            <strong>602 strictly unseen patents</strong> (including 148 post-August-14-2025 zero-contamination grants, 50 iconic/most-cited landmarks like iPhone, iPad, AirPods, Crocs, Dyson, Tesla, and PS5, and <strong>8 benchmark patents from Amoncio, Chan &amp; Storz, <em>Research Policy</em> 2025</strong>) plus <strong>all 16 litigated &amp; complexity-pair patents from Chan, Hsu &amp; Tseng (<em>JFQA</em> 2026)</strong>.
           </p>
         </div>
 
@@ -199,7 +199,7 @@
               <input
                 type="text"
                 id="patentSearchInput"
-                placeholder="Search 600 patents by ID, product, class, year, brand, or case (e.g. chair, shoe, bottle, watch, car, lamp, iPhone, Dyson, Egyptian Goddess, D14, 2026)..."
+                placeholder="Search 608 patents by ID, product, class, year, brand, or paper (e.g. Amoncio, SSIM, Nokia, Egyptian Goddess, Crocs, iPhone, Dyson, chair, shoe, D14, 2026)..."
                 autocomplete="off"
               />
               <button id="clearSearchBtn" class="clear-btn hidden" type="button" title="Clear search">&times;</button>
@@ -212,16 +212,17 @@
 
           <div class="filter-chips-row">
             <div class="filter-chips" id="tagFilterChips">
-              <button class="chip active" data-tag="ALL">All (600)</button>
+              <button class="chip active" data-tag="ALL">All</button>
               <button class="chip chip-star" data-tag="Famous &amp; Highly Cited">&#9733; Famous &amp; Highly Cited</button>
               <button class="chip chip-po" data-tag="Chan, Hsu &amp; Tseng (JFQA 2026)">&#128218; Chan, Hsu &amp; Tseng</button>
+              <button class="chip chip-rp" data-tag="Amoncio et al. (RP 2025)">&#128208; Amoncio et al. (RP 2025)</button>
               <button class="chip" data-tag="Paper Featured">Paper Figure 4</button>
               <button class="chip" data-tag="Cross-Era Win">Cross-Era Wins (1976–2001)</button>
               <button class="chip" data-tag="Post-Aug-2025">Post-Aug-2025 (Zero-Contam.)</button>
               <button class="chip" data-tag="Uncited Discovery">Non-Examiner Discovery</button>
               <button class="chip" data-tag="Re-ID Fails">#1 Re-ID Fails</button>
             </div>
-            <span class="match-counter" id="matchCounter">Showing 600 patents</span>
+            <span class="match-counter" id="matchCounter">Showing 608 patents</span>
           </div>
 
           <!-- Horizontal Scrollable Query Picker -->
@@ -250,7 +251,8 @@
           <div class="stage-toolbar">
             <div class="legend-items">
               <span class="legend-item"><span class="swatch swatch-query"></span> Query Patent</span>
-              <span class="legend-item"><span class="swatch swatch-exam"></span> USPTO Examiner Cited</span>
+              <span class="legend-item"><span class="swatch swatch-exam"></span> USPTO Examiner Cited (2002+)</span>
+              <span class="legend-item"><span class="swatch swatch-pre02"></span> Pre-2002 Front-Page Cited<sup>&sect;</sup></span>
               <span class="legend-item"><span class="swatch swatch-ce"></span> Recovered Vintage Citation (1976–2001)</span>
               <span class="legend-item"><span class="swatch swatch-cited"></span> Recovered Modern Citation</span>
               <span class="legend-item"><span class="swatch swatch-app"></span> Applicant Cited (Unstarred)</span>
@@ -267,9 +269,9 @@
             </div>
           </div>
 
-          <!-- Row 1: USPTO Examiner Cited -->
+          <!-- Row 1: USPTO Examiner Cited / Pre-2002 Front-Page Cited -->
           <div class="retrieval-row row-examiner">
-            <div class="row-rail rail-exam">
+            <div class="row-rail rail-exam" id="rowExaminerRail">
               <span>USPTO<br/>Examiner<br/>Cited</span>
             </div>
             <div class="cards-grid" id="rowExaminerGrid"></div>
@@ -290,6 +292,15 @@
             </div>
             <div class="cards-grid" id="rowBaselineGrid"></div>
           </div>
+
+          <p class="stage-fig-note" id="stageFigNote">
+            <strong>Figure Notes:</strong> All candidate galleries enforce strict pre-grant causality (<code>gdate &lt; query grant date</code>) across the 918,019-patent archive.
+            <strong>Green border</strong> = USPTO examiner-starred (<code>*</code>) citation (2002–2026 XML records);
+            <strong>Blue border</strong> = recovered vintage 1976–2001 examiner citation;
+            <strong>Amber border</strong> = applicant-cited (unstarred) reference;
+            <strong><sup>&sect;</sup>Purple border</strong> = front-page cited U.S. design reference on a pre-2002 grant (USPTO did not split examiner vs. applicant citations prior to 2002);
+            <strong>Dashed gray</strong> = visually retrieved design not in the patent's front-page reference list.
+          </p>
         </div>
       </div>
     </section>
@@ -483,7 +494,7 @@
     </div>
   </footer>
 
-  <script src="data/site_data.js?v=20261224d"></script>
-  <script src="app.js?v=20261224d"></script>
+  <script src="data/site_data.js?v=20261224e"></script>
+  <script src="app.js?v=20261224e"></script>
 </body>
 </html>

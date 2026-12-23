@@ -1139,11 +1139,30 @@ body {
 .chip-star.active { background: #b45309; color: #ffffff; border-color: #b45309; }
 .chip-po { border-color: #7c3aed; color: #5b21b6; background: #f5f3ff; font-weight: 600; }
 .chip-po.active { background: #6d28d9; color: #ffffff; border-color: #6d28d9; }
+.chip-rp { border-color: #0d9488; color: #115e59; background: #f0fdfa; font-weight: 600; }
+.chip-rp.active { background: #0f766e; color: #ffffff; border-color: #0f766e; }
 .stage-tag.tag-po { background: #ede9fe; color: #5b21b6; }
+.stage-tag.tag-rp { background: #ccfbf1; color: #115e59; }
 .stage-tag.tag-dev { background: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; }
 .swatch-app { background: #fef3c7; border: 2px solid #d97706; }
+.swatch-pre02 { background: #f5f3ff; border: 2.2px solid #7c3aed; }
 .pat-card.is-app-hit { border: 1.5px solid #d97706; background: #fffbeb; }
 .pat-mini-badge.b-app { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+.pat-card.is-pre02 { border: 2.2px solid #7c3aed; background: #faf5ff; }
+.pat-card.is-pre02 .pat-card-head { color: #5b21b6; }
+.pat-mini-badge.b-pre02 { background: #7c3aed; color: #ffffff; }
+.rail-pre02 { background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
+.stage-fig-note {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border-top: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+.stage-fig-note strong { color: var(--ink); }
 .exam-empty-note {
   grid-column: 2 / -1;
   display: flex;

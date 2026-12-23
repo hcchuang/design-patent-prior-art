@@ -553,6 +553,9 @@
     if (role === "query") {
       cls += " is-query";
       badgeHtml = `<span class="pat-mini-badge b-q">Query &middot; ${queryObj.sc}</span>`;
+    } else if (role === "examiner" && item.pre2002_ref) {
+      cls += " is-pre02";
+      badgeHtml = `<span class="pat-mini-badge b-pre02">Pre-2002 Cited Ref</span>`;
     } else if (role === "examiner") {
       cls += " is-exam";
       badgeHtml = `<span class="pat-mini-badge b-exam">Examiner Cited${item.ce ? " · Vintage" : ""}</span>`;
@@ -562,6 +565,9 @@
     } else if (item.cited) {
       cls += " is-cited-hit";
       badgeHtml = `<span class="pat-mini-badge b-cited">Examiner Cited</span>`;
+    } else if (item.pre2002_ref) {
+      cls += " is-pre02";
+      badgeHtml = `<span class="pat-mini-badge b-pre02">Pre-2002 Cited Ref</span>`;
     } else if (item.app_cited) {
       cls += " is-app-hit";
       badgeHtml = `<span class="pat-mini-badge b-app">Applicant Cited</span>`;
@@ -599,9 +605,14 @@
     document.getElementById("activeDates").textContent = `Filed ${q.fyr} · Granted ${q.gdate || q.yr}`;
     document.getElementById("activeClass").textContent = q.sc || q.mc;
     const fwdTxt = q.fwd_cits ? ` · Cited by ${q.fwd_cits.toLocaleString()} later patents` : "";
-    const exTxt = (q.n_cited === 0 && q.yr <= 2001)
-      ? "Granted pre-2002 (no digital USPTO XML examiner list)"
-      : `${q.n_cited} Examiner Citations${q.n_ce ? ` (${q.n_ce} Vintage 1976–2001)` : ""}`;
+    let exTxt;
+    if (q.is_pre2002_refs) {
+      exTxt = q.n_pre2002_refs > 0
+        ? `${q.n_pre2002_refs} Pre-2002 Front-Page Design Refs (examiner/applicant unsplit)`
+        : `Pre-2002 grant (cited utility patents only; 0 U.S. design refs)`;
+    } else {
+      exTxt = `${q.n_cited} Examiner Citations${q.n_ce ? ` (${q.n_ce} Vintage 1976–2001)` : ""}`;
+    }
     document.getElementById("activeCits").textContent = `${exTxt}${fwdTxt}`;
     document.getElementById("activeTitle").textContent = q.title;
 
@@ -612,6 +623,7 @@
       else if (t === "Post-Aug-2025") c += " tag-p25";
       else if (t === "Uncited Discovery") c += " tag-disc";
       else if (t.includes("JFQA")) c += " tag-po";
+      else if (t.includes("RP 2025")) c += " tag-rp";
       return `<span class="${c}">${t}</span>`;
     }).join("") + (q.in_dev ? `<span class="stage-tag tag-dev" title="Drawing views were in the 20% unsupervised multi-view visual Dev split; zero citations or class labels were used in training.">20% Visual Dev</span>` : "");
 
@@ -634,8 +646,18 @@
 
     const qCardItem = { pid: q.pid, yr: q.yr, sc: q.sc, title: q.title, sim: 1.0 };
 
-    // Row 1: Examiner Cited
+    // Row 1: Examiner Cited (2002+) OR Pre-2002 Front-Page Cited Refs (Purple!)
     const gExam = document.getElementById("rowExaminerGrid");
+    const rExam = document.getElementById("rowExaminerRail");
+    if (rExam) {
+      if (q.is_pre2002_refs) {
+        rExam.className = "row-rail rail-pre02";
+        rExam.innerHTML = "<span>Pre-2002<br/>Front-Page<br/>Cited<sup>&sect;</sup></span>";
+      } else {
+        rExam.className = "row-rail rail-exam";
+        rExam.innerHTML = "<span>USPTO<br/>Examiner<br/>Cited</span>";
+      }
+    }
     gExam.innerHTML = "";
     gExam.appendChild(buildCard(qCardItem, "query", q));
     if (q.examiner && q.examiner.length > 0) {
@@ -643,9 +665,9 @@
     } else {
       const emptyNotice = document.createElement("div");
       emptyNotice.className = "exam-empty-note";
-      emptyNotice.innerHTML = q.yr <= 2001
-        ? `<strong>Why Row 1 is empty (Pre-2002 patent, granted ${q.gdate || q.yr}):</strong> Digital USPTO XML examiner-citation records only begin in <strong>2002</strong>, so ground-truth examiner citations are not recorded here for 1976–2001 grants. Rows 2–3 below still show what each AI model visually retrieves from all earlier patents granted before <code>${q.gdate || q.yr}</code>.`
-        : `<strong>No in-archive examiner-cited U.S. design patents recorded</strong> for this grant. Rows 2–3 below show pure-visual retrievals from earlier patents granted before <code>${q.gdate || q.yr}</code>.`;
+      emptyNotice.innerHTML = q.is_pre2002_refs
+        ? `<strong>Front-page citations (${q.gdate || q.yr}):</strong> This patent cited only U.S. utility patents on its face (0 U.S. design patents in our 1976–2026 archive). Rows 2–3 below show visually retrieved pre-grant design prior art.`
+        : `<strong>No in-archive examiner-cited U.S. design patents recorded</strong> for this grant. Rows 2–3 below show pure-visual pre-grant causal retrievals.`;
       gExam.appendChild(emptyNotice);
     }
 
