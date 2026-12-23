@@ -84,9 +84,25 @@
     });
   }
 
-  // ---- 3. Section 1: Vintage vs Modern Visual Samples & Dual Time-Series Charts ----
-  drawProtectedThumb(document.getElementById("sampleVintageCanvas"), "D0273159");
-  drawProtectedThumb(document.getElementById("sampleModernCanvas"), "D1047505");
+  // ---- 3. Section 1: Vintage vs Modern Visual Samples (Full + 4x Native Pixel Zoom) ----
+  function drawEraAsset(canvasId, src) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const size = 240;
+    canvas.width = size;
+    canvas.height = size;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size, size);
+    loadImage(src).then((im) => {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(im, 0, 0, size, size);
+    });
+  }
+  drawEraAsset("sampleVintageCanvas", "assets/figs/era_1984_full.webp?v=20261224g");
+  drawEraAsset("sampleVintageZoom", "assets/figs/era_1984_zoom4x.webp?v=20261224g");
+  drawEraAsset("sampleModernCanvas", "assets/figs/era_2024_full.webp?v=20261224g");
+  drawEraAsset("sampleModernZoom", "assets/figs/era_2024_zoom4x.webp?v=20261224g");
 
   const TS = DATA.timeseries;
   const activeEraSeries = new Set(["v2l_van", "h_van", "h_ours", "cnxt_ours"]);

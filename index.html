@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261224f" />
+  <link rel="stylesheet" href="styles.css?v=20261224g" />
 </head>
 <body>
   <!-- Sticky Academic Header -->
@@ -96,36 +96,54 @@
           </p>
         </div>
 
-        <!-- Visual Microfilm vs CAD Physical Evidence Strip -->
+        <!-- Visual Microfilm vs CAD Physical Evidence Strip (Full Drawing + 4x Native Stroke Zoom) -->
         <div class="era-visual-strip">
           <div class="era-sample-card">
-            <div class="era-sample-badge vintage">Vintage Era: 1976–2001 (Microfilm / PDF Scan)</div>
-            <div class="era-sample-body">
-              <canvas id="sampleVintageCanvas" class="protected-canvas sample-canvas" width="220" height="220"></canvas>
-              <div class="era-sample-meta">
-                <strong>D0273159 (Granted 1984 · Class D06)</strong>
-                <p>Thicker, slightly uneven digitized ink strokes and residual scan grain. True USPTO Examiner-cited prior art for 2024 patent <code>D1047505</code>.</p>
+            <div class="era-sample-head">
+              <span class="era-sample-badge vintage">Vintage Era: 1976–2001 (Microfilm / PDF Scan)</span>
+              <span class="era-ink-pill vintage">8.8% Ink &middot; Thick 3–5 px Scan Strokes</span>
+            </div>
+            <div class="era-zoom-pair">
+              <div class="era-img-box">
+                <canvas id="sampleVintageCanvas" class="protected-canvas sample-canvas" width="240" height="240"></canvas>
+                <span class="era-img-cap">Full Drawing (D0273159, 1984)</span>
+              </div>
+              <div class="era-img-box is-zoom">
+                <canvas id="sampleVintageZoom" class="protected-canvas sample-canvas zoom-canvas-vint" width="240" height="240"></canvas>
+                <span class="era-img-cap zoom-cap-vint">4&times; Pixel Zoom (Red Box)</span>
               </div>
             </div>
+            <div class="era-sample-meta">
+              <p><strong>What the AI sees at 4&times; patch scale:</strong> Heavy, uneven 3–5 px digitized ink strokes, blotchy scan bleed, and hand-inked contours (true 1984 examiner-cited prior art for <code>D1047505</code>).</p>
+            </div>
           </div>
+
           <div class="era-vs-bridge">
-            <div class="bridge-line"></div>
             <div class="bridge-pill">
               <strong>40-Year Archival Shift</strong>
-              <span>Same 3D wire-rack geometry, different digitization pipeline</span>
+              <span>Hard to spot at thumbnail scale&mdash;unmistakable to ViT/CNN patch stems!</span>
               <span class="bridge-stat bad">Vanilla SimCLR: Rank #163</span>
               <span class="bridge-stat good">Ours (Debiased + Era): Rank #1</span>
             </div>
-            <div class="bridge-line"></div>
           </div>
+
           <div class="era-sample-card">
-            <div class="era-sample-badge modern">Modern Era: 2002–2026 (Born-Digital CAD / TIFF)</div>
-            <div class="era-sample-body">
-              <canvas id="sampleModernCanvas" class="protected-canvas sample-canvas" width="220" height="220"></canvas>
-              <div class="era-sample-meta">
-                <strong>D1047505 (Granted 2024 · Class D06)</strong>
-                <p>Razor-thin uniform vector/CAD strokes on clean white canvas. Naive SimCLR matches thin-line modern distractors instead of 1984 prior art.</p>
+            <div class="era-sample-head">
+              <span class="era-sample-badge modern">Modern Era: 2002–2026 (Born-Digital CAD / TIFF)</span>
+              <span class="era-ink-pill modern">3.9% Ink &middot; Thin 1 px CAD Hairlines</span>
+            </div>
+            <div class="era-zoom-pair">
+              <div class="era-img-box">
+                <canvas id="sampleModernCanvas" class="protected-canvas sample-canvas" width="240" height="240"></canvas>
+                <span class="era-img-cap">Full Drawing (D1047505, 2024)</span>
               </div>
+              <div class="era-img-box is-zoom">
+                <canvas id="sampleModernZoom" class="protected-canvas sample-canvas zoom-canvas-mod" width="240" height="240"></canvas>
+                <span class="era-img-cap zoom-cap-mod">4&times; Pixel Zoom (Red Box)</span>
+              </div>
+            </div>
+            <div class="era-sample-meta">
+              <p><strong>What the AI sees at 4&times; patch scale:</strong> Razor-thin, uniform 1 px CAD vector lines on clean white pixels (~3&times; less dark ink). Naive SimCLR matches thin-line modern distractors instead of 1984 prior art.</p>
             </div>
           </div>
         </div>
@@ -494,7 +512,7 @@
     </div>
   </footer>
 
-  <script src="data/site_data.js?v=20261224f"></script>
-  <script src="app.js?v=20261224f"></script>
+  <script src="data/site_data.js?v=20261224g"></script>
+  <script src="app.js?v=20261224g"></script>
 </body>
 </html>
