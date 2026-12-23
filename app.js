@@ -703,6 +703,14 @@
     document.querySelectorAll("#tagFilterChips .chip").forEach((c) => c.classList.remove("active"));
     ch.classList.add("active");
     selectedTag = ch.dataset.tag;
+    // Reset class/search filters if they would hide all matches in the newly clicked tag
+    if (getFilteredQueries().length === 0) {
+      selectedClass = "ALL";
+      classSelect.value = "ALL";
+      searchStr = "";
+      searchInp.value = "";
+      clearBtn.classList.add("hidden");
+    }
     renderQueryStrip();
   });
   document.getElementById("randomCaseBtn").addEventListener("click", () => {
