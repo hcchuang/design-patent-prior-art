@@ -199,27 +199,28 @@
               <input
                 type="text"
                 id="patentSearchInput"
-                placeholder="Search Patent ID (D1047505, D1138660, D0967333), keyword (shower, rack, lock, bottle, shoe, chair, lamp, vehicle)..."
+                placeholder="Search Patent ID, brand, or product (e.g. iPhone, iPad, AirPods, Dyson, Crocs, Tesla, PS5, D0504889, D1047505, shower)..."
                 autocomplete="off"
               />
               <button id="clearSearchBtn" class="clear-btn hidden" type="button" title="Clear search">&times;</button>
             </div>
             <select id="classFilterSelect" class="class-select" aria-label="Filter by USPC Class">
-              <option value="ALL">All 15 USPC Classes</option>
+              <option value="ALL">All USPC Classes</option>
             </select>
             <button id="randomCaseBtn" class="btn-outline" type="button">Random Patent</button>
           </div>
 
           <div class="filter-chips-row">
             <div class="filter-chips" id="tagFilterChips">
-              <button class="chip active" data-tag="ALL">All (60)</button>
+              <button class="chip active" data-tag="ALL">All (82)</button>
+              <button class="chip chip-star" data-tag="Famous &amp; Highly Cited">&#9733; Famous &amp; Highly Cited (22)</button>
               <button class="chip" data-tag="Paper Featured">Paper Figure 4 (3)</button>
               <button class="chip" data-tag="Cross-Era Win">Cross-Era Wins (1976–2001)</button>
               <button class="chip" data-tag="Post-Aug-2025">Post-Aug-2025 (Zero-Contam.)</button>
-              <button class="chip" data-tag="Uncited Discovery">Uncited Pre-Filing Discovery</button>
+              <button class="chip" data-tag="Uncited Discovery">Non-Examiner Discovery</button>
               <button class="chip" data-tag="Re-ID Fails">#1 Re-ID Fails</button>
             </div>
-            <span class="match-counter" id="matchCounter">Showing 60 patents</span>
+            <span class="match-counter" id="matchCounter">Showing 82 patents</span>
           </div>
 
           <!-- Horizontal Scrollable Query Picker -->
@@ -251,7 +252,8 @@
               <span class="legend-item"><span class="swatch swatch-exam"></span> USPTO Examiner Cited</span>
               <span class="legend-item"><span class="swatch swatch-ce"></span> Recovered Vintage Citation (1976–2001)</span>
               <span class="legend-item"><span class="swatch swatch-cited"></span> Recovered Modern Citation</span>
-              <span class="legend-item"><span class="swatch swatch-uncited"></span> Uncited Visual Discovery</span>
+              <span class="legend-item"><span class="swatch swatch-app"></span> Applicant Cited (Unstarred)</span>
+              <span class="legend-item"><span class="swatch swatch-uncited"></span> Unreferenced Visual Match</span>
             </div>
             <div class="baseline-switcher">
               <span class="switcher-label">Row 3 Baseline:</span>

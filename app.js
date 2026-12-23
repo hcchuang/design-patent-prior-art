@@ -525,7 +525,7 @@
       if (selectedTag !== "ALL" && !q.tags.includes(selectedTag)) return false;
       if (selectedClass !== "ALL" && q.mc !== selectedClass) return false;
       if (qLower) {
-        const hay = `${q.pid} ${q.title} ${q.mc} ${q.sc} ${q.mc_title} ${q.yr} ${q.tags.join(" ")}`.toLowerCase();
+        const hay = `${q.pid} ${q.title} ${q.uspto_title || ""} ${q.note || ""} ${q.mc} ${q.sc} ${q.mc_title} ${q.yr} ${q.tags.join(" ")}`.toLowerCase();
         return hay.includes(qLower);
       }
       return true;
@@ -548,8 +548,11 @@
     } else if (item.cited) {
       cls += " is-cited-hit";
       badgeHtml = `<span class="pat-mini-badge b-cited">Examiner Cited</span>`;
+    } else if (item.app_cited) {
+      cls += " is-app-hit";
+      badgeHtml = `<span class="pat-mini-badge b-app">Applicant Cited</span>`;
     } else {
-      badgeHtml = `<span class="pat-mini-badge b-unc">Uncited</span>`;
+      badgeHtml = `<span class="pat-mini-badge b-unc">Unreferenced</span>`;
     }
     card.className = cls;
     card.title = `${item.pid} (${item.yr}, ${item.sc}) — ${item.title}`;
@@ -581,7 +584,8 @@
     document.getElementById("activePid").textContent = q.pid;
     document.getElementById("activeDates").textContent = `Filed ${q.fyr} · Granted ${q.gdate || q.yr}`;
     document.getElementById("activeClass").textContent = q.sc || q.mc;
-    document.getElementById("activeCits").textContent = `${q.n_cited} Examiner Citations${q.n_ce ? ` (${q.n_ce} Vintage 1976–2001)` : ""}`;
+    const fwdTxt = q.fwd_cits ? ` · Cited by ${q.fwd_cits.toLocaleString()} later patents` : "";
+    document.getElementById("activeCits").textContent = `${q.n_cited} Examiner Citations${q.n_ce ? ` (${q.n_ce} Vintage 1976–2001)` : ""}${fwdTxt}`;
     document.getElementById("activeTitle").textContent = q.title;
 
     const tagsEl = document.getElementById("activeTags");
@@ -653,7 +657,7 @@
     const strip = document.getElementById("queryStrip");
     strip.innerHTML = "";
     if (!matches.length) {
-      strip.innerHTML = `<div style="padding:10px;font-size:0.84rem;color:#6b7280;">No matching patents in this 60-patent preview subset. Try clearing a filter or searching e.g. <code>D0967333</code>, <code>shower</code>, <code>bottle</code>, <code>lock</code>, or <code>D06</code>.</div>`;
+      strip.innerHTML = `<div style="padding:10px;font-size:0.84rem;color:#6b7280;">No matching patents in this ${QUERIES.length}-patent preview subset. Try clearing a filter or searching e.g. <code>iPhone</code>, <code>AirPods</code>, <code>Dyson</code>, <code>Crocs</code>, <code>Tesla</code>, <code>PS5</code>, or <code>D0967333</code>.</div>`;
       return;
     }
     matches.forEach((q) => {
@@ -664,7 +668,7 @@
       btn.innerHTML = `
         <div class="qp-top">
           <span class="qp-pid">${q.pid}</span>
-          <span class="qp-yr">${q.yr} &middot; ${q.mc}</span>
+          <span class="qp-yr">${q.yr} &middot; ${q.fwd_cits >= 20 ? `${q.fwd_cits} fwd` : q.mc}</span>
         </div>
         <div class="qp-title">${q.title}</div>
       `;
