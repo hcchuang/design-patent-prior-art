@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261224b" />
+  <link rel="stylesheet" href="styles.css?v=20261224c" />
 </head>
 <body>
   <!-- Sticky Academic Header -->
@@ -184,10 +184,10 @@
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Section 2 &middot; Interactive Visual Retrieval Explorer</span>
-          <h2>Search Unseen 2020–2026 Patents: USPTO Examiner Citations vs. Ours</h2>
+          <h2>Search 97 Curated U.S. Design Patents: USPTO Examiner Citations vs. Ours</h2>
           <p class="section-desc">
-            Explore <strong>60 strictly unseen 2020–2026 design patents</strong> spanning <strong>15 USPC product classes</strong> (zero training overlap, evaluated causally against the full 918,019-grant archive).
-            Compare what the <strong>USPTO Examiner actually cited</strong> side by side with our pure-visual <strong>DINOv3-H+/16 Debiased + Era-Batch</strong> retrievals and baseline failure modes&mdash;matching Paper Figure 4.
+            Explore <strong>97 curated U.S. design patents</strong> evaluated causally (strictly earlier grant dates <code>gdate &lt; q_gdate</code>) against the full 918,019-grant archive:
+            <strong>60 strictly unseen 2020–2026 benchmark queries</strong>, <strong>22 iconic &amp; highly cited landmarks</strong> (iPhone, iPad, AirPods, Crocs, Dyson, Tesla, PS5), and <strong>all 16 litigated &amp; complexity-pair patents from Chan, Hsu &amp; Tseng (<em>JFQA</em> 2026)</strong> (including <em>Egyptian Goddess v. Swisa</em>).
           </p>
         </div>
 
@@ -199,7 +199,7 @@
               <input
                 type="text"
                 id="patentSearchInput"
-                placeholder="Search Patent ID, brand, or product (e.g. iPhone, iPad, AirPods, Dyson, Crocs, Tesla, PS5, D0504889, D1047505, shower)..."
+                placeholder="Search Patent ID, brand, case, or paper (e.g. Egyptian Goddess, Swisa, Crocs, Whirlpool, iPhone, Dyson, Tesla, D0467389, D1047505)..."
                 autocomplete="off"
               />
               <button id="clearSearchBtn" class="clear-btn hidden" type="button" title="Clear search">&times;</button>
@@ -212,15 +212,16 @@
 
           <div class="filter-chips-row">
             <div class="filter-chips" id="tagFilterChips">
-              <button class="chip active" data-tag="ALL">All (82)</button>
+              <button class="chip active" data-tag="ALL">All (97)</button>
               <button class="chip chip-star" data-tag="Famous &amp; Highly Cited">&#9733; Famous &amp; Highly Cited (22)</button>
+              <button class="chip chip-po" data-tag="Chan, Hsu &amp; Tseng (JFQA 2026)">&#128218; Chan, Hsu &amp; Tseng (16)</button>
               <button class="chip" data-tag="Paper Featured">Paper Figure 4 (3)</button>
               <button class="chip" data-tag="Cross-Era Win">Cross-Era Wins (1976–2001)</button>
               <button class="chip" data-tag="Post-Aug-2025">Post-Aug-2025 (Zero-Contam.)</button>
               <button class="chip" data-tag="Uncited Discovery">Non-Examiner Discovery</button>
               <button class="chip" data-tag="Re-ID Fails">#1 Re-ID Fails</button>
             </div>
-            <span class="match-counter" id="matchCounter">Showing 82 patents</span>
+            <span class="match-counter" id="matchCounter">Showing 97 patents</span>
           </div>
 
           <!-- Horizontal Scrollable Query Picker -->
@@ -482,7 +483,7 @@
     </div>
   </footer>
 
-  <script src="data/site_data.js?v=20261224b"></script>
-  <script src="app.js?v=20261224b"></script>
+  <script src="data/site_data.js?v=20261224c"></script>
+  <script src="app.js?v=20261224c"></script>
 </body>
 </html>

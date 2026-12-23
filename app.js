@@ -79,7 +79,7 @@
       ctx.font = "600 18px Inter, sans-serif";
       ctx.fillStyle = "rgba(27, 73, 101, 0.11)";
       ctx.textAlign = "right";
-      ctx.fillText("Chuang & Wu (2027) · Online Preview Only", canvas.width - 18, canvas.height - 14);
+      ctx.fillText("Chuang & Wu (2026) · Online Preview Only", canvas.width - 18, canvas.height - 14);
       ctx.restore();
     });
   }
@@ -585,7 +585,10 @@
     document.getElementById("activeDates").textContent = `Filed ${q.fyr} · Granted ${q.gdate || q.yr}`;
     document.getElementById("activeClass").textContent = q.sc || q.mc;
     const fwdTxt = q.fwd_cits ? ` · Cited by ${q.fwd_cits.toLocaleString()} later patents` : "";
-    document.getElementById("activeCits").textContent = `${q.n_cited} Examiner Citations${q.n_ce ? ` (${q.n_ce} Vintage 1976–2001)` : ""}${fwdTxt}`;
+    const exTxt = (q.n_cited === 0 && q.yr <= 2001)
+      ? "Pre-2002 grant (USPTO XML examiner tags start 2002)"
+      : `${q.n_cited} Examiner Citations${q.n_ce ? ` (${q.n_ce} Vintage 1976–2001)` : ""}`;
+    document.getElementById("activeCits").textContent = `${exTxt}${fwdTxt}`;
     document.getElementById("activeTitle").textContent = q.title;
 
     const tagsEl = document.getElementById("activeTags");
@@ -594,8 +597,9 @@
       if (t === "Cross-Era Win") c += " tag-ce";
       else if (t === "Post-Aug-2025") c += " tag-p25";
       else if (t === "Uncited Discovery") c += " tag-disc";
+      else if (t.includes("JFQA")) c += " tag-po";
       return `<span class="${c}">${t}</span>`;
-    }).join("");
+    }).join("") + (q.in_dev ? `<span class="stage-tag tag-dev" title="Drawing views were in the 20% unsupervised multi-view visual Dev split; zero citations or class labels were used in training.">20% Visual Dev</span>` : "");
 
     const insightEl = document.getElementById("activeInsight");
     if (q.note) {
@@ -620,7 +624,16 @@
     const gExam = document.getElementById("rowExaminerGrid");
     gExam.innerHTML = "";
     gExam.appendChild(buildCard(qCardItem, "query", q));
-    q.examiner.forEach((it) => gExam.appendChild(buildCard(it, "examiner", q)));
+    if (q.examiner && q.examiner.length > 0) {
+      q.examiner.forEach((it) => gExam.appendChild(buildCard(it, "examiner", q)));
+    } else {
+      const emptyNotice = document.createElement("div");
+      emptyNotice.className = "exam-empty-note";
+      emptyNotice.innerHTML = q.yr <= 2001
+        ? `<strong>Pre-2002 Grant (${q.gdate || q.yr}):</strong> Structured USPTO XML examiner-starred (<code>*</code>) citation tags begin in 2002. Compare strictly causal pre-grant visual prior-art retrievals (<code>gdate &lt; ${q.gdate || q.yr}</code>) across models in Rows 2–3 below.`
+        : `<strong>No in-archive examiner-cited U.S. design patents recorded</strong> for this grant. Compare pure-visual strict pre-grant causal retrievals in Rows 2–3 below.`;
+      gExam.appendChild(emptyNotice);
+    }
 
     // Row 2: Ours
     const gOurs = document.getElementById("rowOursGrid");
@@ -653,11 +666,11 @@
 
   function renderQueryStrip() {
     const matches = getFilteredQueries();
-    document.getElementById("matchCounter").textContent = `Showing ${matches.length} of ${QUERIES.length} unseen patents`;
+    document.getElementById("matchCounter").textContent = `Showing ${matches.length} of ${QUERIES.length} curated patents`;
     const strip = document.getElementById("queryStrip");
     strip.innerHTML = "";
     if (!matches.length) {
-      strip.innerHTML = `<div style="padding:10px;font-size:0.84rem;color:#6b7280;">No matching patents in this ${QUERIES.length}-patent preview subset. Try clearing a filter or searching e.g. <code>iPhone</code>, <code>AirPods</code>, <code>Dyson</code>, <code>Crocs</code>, <code>Tesla</code>, <code>PS5</code>, or <code>D0967333</code>.</div>`;
+      strip.innerHTML = `<div style="padding:10px;font-size:0.84rem;color:#6b7280;">No matching patents in this ${QUERIES.length}-patent preview subset. Try clearing a filter or searching e.g. <code>Egyptian Goddess</code>, <code>Crocs</code>, <code>Whirlpool</code>, <code>iPhone</code>, <code>Dyson</code>, <code>Tesla</code>, or <code>D0467389</code>.</div>`;
       return;
     }
     matches.forEach((q) => {

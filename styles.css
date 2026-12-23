@@ -1134,9 +1134,30 @@ body {
   .cards-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Famous & Highly Cited chip + Applicant Cited badge */
+/* Famous & Highly Cited chip + Chan, Hsu & Tseng JFQA chip + Applicant Cited badge */
 .chip-star { border-color: #d97706; color: #92400e; background: #fffbeb; font-weight: 600; }
 .chip-star.active { background: #b45309; color: #ffffff; border-color: #b45309; }
+.chip-po { border-color: #7c3aed; color: #5b21b6; background: #f5f3ff; font-weight: 600; }
+.chip-po.active { background: #6d28d9; color: #ffffff; border-color: #6d28d9; }
+.stage-tag.tag-po { background: #ede9fe; color: #5b21b6; }
+.stage-tag.tag-dev { background: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; }
 .swatch-app { background: #fef3c7; border: 2px solid #d97706; }
 .pat-card.is-app-hit { border: 1.5px solid #d97706; background: #fffbeb; }
 .pat-mini-badge.b-app { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+.exam-empty-note {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 20px;
+  border-radius: 7px;
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  color: #475569;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.exam-empty-note strong { color: #1e293b; display: inline; }
+@media (max-width: 1024px) {
+  .exam-empty-note { grid-column: 1 / -1; }
+}
