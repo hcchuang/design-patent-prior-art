@@ -307,6 +307,33 @@ body {
   display: block;
 }
 
+/* Featured Hero Representative Plot (Plot 1: Backward 5-Year Similarity Cliff) */
+.featured-hero-chart {
+  margin-bottom: 22px;
+  padding: 20px 22px 18px;
+  border: 1.5px solid #c6dce9;
+  border-top: 4px solid var(--navy);
+  box-shadow: var(--shadow-md);
+}
+
+.featured-plot-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--navy);
+  background: var(--navy-soft);
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.featured-hero-chart h3 {
+  font-size: 1.12rem;
+  margin-bottom: 5px;
+}
+
 /* Section 1: Vintage vs Modern Visual Strip */
 .era-visual-strip {
   display: grid;

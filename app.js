@@ -112,6 +112,164 @@
     { key: "cnxt_ours", label: "Ours: CNXT-L Deb+Era", color: "#15803D", dash: [], width: 2.4 },
   ];
 
+  // ---- Featured Plot 1: Backward 5-Year Similarity (Ours = no cliff vs Naive = cliff) ----
+  const B5 = TS.back5yr;
+  const B5_META = [
+    { key: "v2l_van", label: "Not Good: DINOv2-L Vanilla SimCLR", color: "#B91C1C", dash: [6, 3], width: 2.3 },
+    { key: "h_van", label: "Not Good: DINOv3-H+ Vanilla SimCLR", color: "#EA580C", dash: [4, 3], width: 2.3 },
+    { key: "v2b_trp", label: "Not Good: #1 Re-ID Triplet", color: "#7C3AED", dash: [2, 3], width: 2.0 },
+    { key: "cnxt_ours", label: "Ours: CNXT-L Deb+Era", color: "#15803D", dash: [], width: 2.8 },
+    { key: "h_ours", label: "Ours (Best): DINOv3-H+ Deb+Era", color: "#1B4965", dash: [], width: 3.2 },
+  ];
+  const activeB5 = new Set(["h_ours", "cnxt_ours", "h_van", "v2l_van"]);
+  let b5Mode = "same_mc";
+  const B5_FIELD = { same_mc: "same_mc_idx", all: "all_idx", top10: "top10_idx" };
+  const B5_PAD = { l: 60, r: 22, t: 30, b: 38 };
+
+  function renderBack5(hoverIdx = null) {
+    const canvas = document.getElementById("back5Chart");
+    if (!canvas || !B5) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height, pad = B5_PAD;
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    const years = B5.years, n = years.length, fld = B5_FIELD[b5Mode];
+
+    let lo = 100, hi = 100;
+    B5_META.forEach((s) => {
+      if (!activeB5.has(s.key)) return;
+      B5.models[s.key][fld].forEach((v) => { lo = Math.min(lo, v); hi = Math.max(hi, v); });
+    });
+    const span = hi - lo;
+    const step = span > 120 ? 50 : span > 50 ? 20 : span > 20 ? 10 : 5;
+    const yMin = Math.floor((lo - 2) / step) * step;
+    const yMax = Math.ceil((hi + 2) / step) * step;
+    const xOf = (i) => pad.l + (i / (n - 1)) * pw;
+    const yOf = (v) => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+    const x2002 = xOf(years.indexOf(2002));
+    ctx.fillStyle = "rgba(254, 243, 199, 0.42)";
+    ctx.fillRect(pad.l, pad.t, x2002 - pad.l, ph);
+    ctx.font = "600 11px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#92400e";
+    ctx.fillText("1981–2001 Microfilm / PDF Scans", pad.l + 8, pad.t + 15);
+    ctx.fillStyle = "#1b4965";
+    ctx.fillText("2002–2026 Born-Digital CAD", x2002 + 8, pad.t + 15);
+
+    ctx.font = "10.5px JetBrains Mono, monospace";
+    ctx.textAlign = "right";
+    for (let tv = yMin; tv <= yMax; tv += step) {
+      const y = yOf(tv);
+      ctx.strokeStyle = tv === 100 ? "#6b7280" : "#e5e7eb";
+      ctx.lineWidth = tv === 100 ? 1.2 : 0.8;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillStyle = "#4b5563";
+      ctx.fillText(String(tv), pad.l - 8, y + 3.5);
+    }
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#b45309";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x2002, pad.t); ctx.lineTo(x2002, H - pad.b); ctx.stroke();
+    ctx.restore();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#4b5563";
+    [1981, 1985, 1990, 1995, 2002, 2005, 2010, 2015, 2020, 2026].forEach((yr) => {
+      ctx.fillText(String(yr), xOf(years.indexOf(yr)), H - pad.b + 17);
+    });
+    ctx.save();
+    ctx.translate(16, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = "600 11px Inter, sans-serif";
+    ctx.fillStyle = "#374151";
+    ctx.fillText("Backward 5-Yr Similarity (2012–26 = 100)", 0, 0);
+    ctx.restore();
+
+    B5_META.forEach((s) => {
+      if (!activeB5.has(s.key)) return;
+      const vals = B5.models[s.key][fld];
+      ctx.save();
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width;
+      ctx.setLineDash(s.dash);
+      ctx.beginPath();
+      vals.forEach((v, i) => { const x = xOf(i), y = yOf(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.stroke();
+      ctx.restore();
+      // End label
+      ctx.font = "700 10px Inter, sans-serif";
+      ctx.fillStyle = s.color;
+      ctx.textAlign = "right";
+    });
+
+    if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n) {
+      const hx = xOf(hoverIdx);
+      ctx.strokeStyle = "rgba(17,24,39,0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, H - pad.b); ctx.stroke();
+      B5_META.forEach((s) => {
+        if (!activeB5.has(s.key)) return;
+        ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(hx, yOf(B5.models[s.key][fld][hoverIdx]), 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+  }
+
+  const B5_TEXT = {
+    same_mc: "For every pure line-art U.S. design patent granted in year <em>t</em> (<strong>866,263 patents</strong>, exact calculation, no sampling), we compute its mean cosine similarity to all prior designs granted in the preceding 5 years <code>[t&minus;5, t&minus;1]</code> within the <strong>same USPC product class</strong>, indexed to the steady 2012–2026 CAD baseline (= 100).",
+    all: "Same backward 5-year mean cosine similarity, computed across the <strong>entire archive</strong> (all product classes pooled; 866,263 pure line-art patents, exact calculation), indexed to 2012–2026 = 100.",
+    top10: "Mean similarity of each patent to its <strong>10 closest designs</strong> granted in the preceding 5 years (400 queries/yr vs. 12,000 random prior-5-year patents), indexed to 2012–2026 = 100. This is the most local measure, so all curves are tighter.",
+  };
+
+  document.querySelectorAll("[data-back5]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-back5]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      b5Mode = btn.dataset.back5;
+      document.getElementById("back5Sub").innerHTML = B5_TEXT[b5Mode];
+      renderBack5(null);
+    });
+  });
+  const b5Toggles = document.getElementById("back5Toggles");
+  if (b5Toggles) {
+    b5Toggles.addEventListener("click", (e) => {
+      const btn = e.target.closest(".toggle-chip");
+      if (!btn) return;
+      const key = btn.dataset.series;
+      if (activeB5.has(key) && activeB5.size > 1) { activeB5.delete(key); btn.classList.remove("active"); }
+      else { activeB5.add(key); btn.classList.add("active"); }
+      renderBack5(null);
+    });
+  }
+  const b5Canvas = document.getElementById("back5Chart");
+  const b5Tip = document.getElementById("back5Tooltip");
+  if (b5Canvas && B5) {
+    b5Canvas.addEventListener("mousemove", (e) => {
+      const rect = b5Canvas.getBoundingClientRect();
+      const rx = ((e.clientX - rect.left) / rect.width) * b5Canvas.width;
+      const frac = (rx - B5_PAD.l) / (b5Canvas.width - B5_PAD.l - B5_PAD.r);
+      if (frac < 0 || frac > 1) { b5Tip.classList.add("hidden"); renderBack5(null); return; }
+      const idx = Math.round(frac * (B5.years.length - 1));
+      renderBack5(idx);
+      const fld = B5_FIELD[b5Mode];
+      const lines = [`<strong>${B5.years[idx]}</strong> <span style="opacity:.75">(vs. ${B5.years[idx] - 5}–${B5.years[idx] - 1})</span>`];
+      B5_META.slice().reverse().forEach((s) => {
+        if (!activeB5.has(s.key)) return;
+        lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${B5.models[s.key][fld][idx].toFixed(1)}</strong>`);
+      });
+      b5Tip.innerHTML = lines.join("<br/>");
+      b5Tip.classList.remove("hidden");
+      b5Tip.style.left = `${Math.min(rect.width - 290, Math.max(8, e.clientX - rect.left + 14))}px`;
+      b5Tip.style.top = "34px";
+    });
+    b5Canvas.addEventListener("mouseleave", () => { b5Tip.classList.add("hidden"); renderBack5(null); });
+  }
+  renderBack5(null);
+
   // ---- Panel (A): Physical Ink Darkness Break (1976-2026) OR Annual Grants ----
   let chartAMode = "ink";
   function renderChartA(hoverIdx = null) {
