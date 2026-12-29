@@ -350,10 +350,10 @@
   }
   renderBack5(null);
 
-  // ---- Card (A): Interactive Fig. 4(a) Cross-Era vs. Same Random Sample (z-score) | Examiner Twins | Background Drift | 51-Yr Grants ----
+  // ---- Section 1 Card (A): Examiner-Cited Twin Similarity Collapse | Background Drift | 51-Yr Grants ----
   const FIG4 = DATA.fig4 || null;
-  let chartCMode = "xe_z";
-  const activeEraSeries = new Set(["h_ours", "cnxt_ours", "h_van", "v2b_trp", "v2l_van"]);
+  let chartCMode = "exsim";
+  const activeEraSeries = new Set(["h_ours", "cnxt_ours", "h_van", "v2l_van"]);
 
   function renderEraDriftChart(hoverIdx = null) {
     const canvas = document.getElementById("eraDriftChart");
@@ -361,116 +361,13 @@
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
-    const pad = { l: 56, r: 18, t: 24, b: 36 };
+    const pad = { l: 56, r: 18, t: 24, b: 34 };
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
 
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
-
-    if (chartCMode === "xe_z" && FIG4 && FIG4.panel_a) {
-      const PA = FIG4.panel_a;
-      const zbc = PA.zbc, rand = PA.rand_ref;
-      const xMin = -2.2, xMax = 4.2;
-      const yMin = 0, yMax = 8.4;
-      const xOfZ = (z) => pad.l + ((z - xMin) / (xMax - xMin)) * pw;
-      const yOf = (v) => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
-
-      // Grid
-      ctx.font = "10px JetBrains Mono, monospace";
-      ctx.textAlign = "right";
-      [0, 2, 4, 6, 8].forEach((tv) => {
-        const y = yOf(tv);
-        ctx.strokeStyle = "#e5e7eb";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-        ctx.fillStyle = "#4b5563";
-        ctx.fillText(`${tv}%`, pad.l - 7, y + 3.5);
-      });
-
-      // Vertical z = 0 line
-      const x0 = xOfZ(0);
-      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = "#6b7280"; ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.moveTo(x0, pad.t); ctx.lineTo(x0, H - pad.b); ctx.stroke(); ctx.restore();
-
-      // Shaded gray Same Random Sample baseline
-      ctx.save();
-      ctx.beginPath();
-      zbc.forEach((z, i) => {
-        const x = xOfZ(z), y = yOf(rand[i]);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.lineTo(xOfZ(zbc[zbc.length - 1]), H - pad.b);
-      ctx.lineTo(xOfZ(zbc[0]), H - pad.b);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(209, 213, 219, 0.55)";
-      ctx.fill();
-      ctx.strokeStyle = "#4B5563";
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([5, 3]);
-      ctx.beginPath();
-      zbc.forEach((z, i) => {
-        const x = xOfZ(z), y = yOf(rand[i]);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      ctx.restore();
-
-      // Model curves (exact same 5 models, colors & line styles as Featured Plot 1!)
-      B5_META.forEach((s) => {
-        if (!activeEraSeries.has(s.key) || !PA.models[s.key]) return;
-        const h = PA.models[s.key].hist;
-        ctx.save();
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = s.width;
-        ctx.setLineDash(s.dash);
-        ctx.beginPath();
-        zbc.forEach((z, i) => {
-          const x = xOfZ(z), y = yOf(h[i]);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      // Compact in-plot annotation for shared random baseline
-      ctx.font = "600 9.8px Inter, sans-serif";
-      ctx.fillStyle = "#4B5563";
-      ctx.textAlign = "left";
-      ctx.fillText("Shaded gray: Same Random Mod. Subcl. (z = 0)", x0 + 7, pad.t + 13);
-
-      // X ticks & axis titles
-      ctx.font = "10px JetBrains Mono, monospace";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#4b5563";
-      [-2, -1, 0, 1, 2, 3, 4].forEach((zv) => {
-        ctx.fillText(zv === 0 ? "0" : (zv > 0 ? `+${zv}` : String(zv)), xOfZ(zv), H - pad.b + 16);
-      });
-      ctx.font = "600 10px Inter, sans-serif";
-      ctx.fillStyle = "#374151";
-      ctx.fillText("Standardized Sim. vs. Random Sample (z-score)", pad.l + pw / 2, H - 4);
-      ctx.save();
-      ctx.translate(14, pad.t + ph / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillText("Percent of Pairs in Bin (%)", 0, 0);
-      ctx.restore();
-
-      if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < zbc.length) {
-        const hx = xOfZ(zbc[hoverIdx]);
-        ctx.strokeStyle = "rgba(17,24,39,0.28)";
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, H - pad.b); ctx.stroke();
-        ctx.fillStyle = "#4B5563";
-        ctx.beginPath(); ctx.arc(hx, yOf(rand[hoverIdx]), 3.5, 0, Math.PI * 2); ctx.fill();
-        B5_META.forEach((s) => {
-          if (!activeEraSeries.has(s.key) || !PA.models[s.key]) return;
-          ctx.fillStyle = s.color;
-          ctx.beginPath(); ctx.arc(hx, yOf(PA.models[s.key].hist[hoverIdx]), 4.2, 0, Math.PI * 2); ctx.fill();
-        });
-      }
-      return;
-    }
 
     if (chartCMode === "grants") {
       const years = TS.years, counts = TS.counts, n = years.length;
@@ -598,14 +495,8 @@
       chartCMode = btn.dataset.chartc;
       const tog = document.getElementById("eraDriftToggles");
       if (tog) tog.style.display = chartCMode === "grants" ? "none" : "flex";
-      const trpChip = document.querySelector('#eraDriftToggles [data-series="v2b_trp"]');
-      if (trpChip) trpChip.style.opacity = chartCMode === "xe_z" ? "1" : "0.40";
-      if (chartCMode === "xe_z") {
-        document.getElementById("chartCTitle").innerHTML = "(A) Cross-Era Citations vs. Same Random Sample (<em>z</em>-score)";
-        document.getElementById("chartCSub").innerHTML = "Standardized similarity of unseen 2020–26 &rarr; 1976–01 examiner citations relative to the <em>exact same</em> matched modern (2002–26) same-subclass random sample (<em>z</em> = 0, shaded gray).";
-        document.getElementById("chartCFootnote").innerHTML = "<strong>Same-patent models collapse onto random:</strong> Against modern distractors, <strong>#1 Same-Pat. (57.0%, +0.05&sigma;)</strong> and <strong>v2-L Vanilla (53.9%, +0.05&sigma;)</strong> sit almost directly on top of the random sample (<em>z</em> = 0), while <strong>Ours</strong> (H+ <strong>67.8%, +0.48&sigma;</strong>; CNXT-L <strong>70.0%, +0.53&sigma;</strong>) shift cleanly right.";
-      } else if (chartCMode === "exsim") {
-        document.getElementById("chartCTitle").textContent = "(A) True Examiner-Cited Twin Similarity Collapse (1976–2025)";
+      if (chartCMode === "exsim") {
+        document.getElementById("chartCTitle").textContent = "(A) Examiner-Cited Twin Similarity Collapse (1976–2025)";
         document.getElementById("chartCSub").innerHTML = "Cosine similarity between modern 2020–26 patents and their <em>actual USPTO Examiner-cited prior art</em> by cited year (indexed to 2020–25 = 100%).";
         document.getElementById("chartCFootnote").innerHTML = "<strong>Real prior-art twins penalized by 33%–55%:</strong> Even on verified examiner-cited visual matches, Vanilla SimCLR drops down to <strong>45.5%–66.9%</strong> on pre-2002 citations, while <strong>Ours</strong> retains <strong>89%–90%</strong> across all 50 years.";
       } else if (chartCMode === "drift") {
@@ -647,21 +538,7 @@
       renderEraDriftChart(null);
       return;
     }
-    if (chartCMode === "xe_z" && FIG4 && FIG4.panel_a) {
-      const PA = FIG4.panel_a;
-      const zHover = -2.2 + frac * (4.2 - (-2.2));
-      let bestI = 0, bestD = 999;
-      PA.zbc.forEach((zv, i) => { const d = Math.abs(zv - zHover); if (d < bestD) { bestD = d; bestI = i; } });
-      renderEraDriftChart(bestI);
-      const lines = [`<strong>z = ${PA.zbc[bestI] >= 0 ? "+" : ""}${PA.zbc[bestI].toFixed(2)}&sigma;</strong> <span style="opacity:.75">(vs. Same Random)</span>`];
-      lines.push(`<span style="color:#4B5563">&#9679;</span> Random Mod. Subcl.: <strong>${PA.rand_ref[bestI].toFixed(2)}%</strong>`);
-      B5_META.slice().reverse().forEach((s) => {
-        if (!activeEraSeries.has(s.key) || !PA.models[s.key]) return;
-        const m = PA.models[s.key];
-        lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${m.hist[bestI].toFixed(2)}%</strong> <span style="opacity:.72">(${m.acc_sub.toFixed(1)}%)</span>`);
-      });
-      eraTip.innerHTML = lines.join("<br/>");
-    } else if (chartCMode === "grants") {
+    if (chartCMode === "grants") {
       const idx = Math.min(TS.years.length - 1, Math.max(0, Math.round(frac * (TS.years.length - 1))));
       renderEraDriftChart(idx);
       const yr = TS.years[idx];
@@ -686,7 +563,7 @@
       eraTip.innerHTML = lines.join("<br/>");
     }
     eraTip.classList.remove("hidden");
-    const leftPx = Math.min(rect.width - 240, Math.max(8, e.clientX - rect.left + 12));
+    const leftPx = Math.min(rect.width - 210, Math.max(8, e.clientX - rect.left + 12));
     eraTip.style.left = `${leftPx}px`;
     eraTip.style.top = "28px";
   });
@@ -695,16 +572,7 @@
     renderEraDriftChart(null);
   });
 
-  // ---- Card (B): Interactive Fig. 4(b) PatentsView Related Apps (76.9k) | Examiner Recall@100 by Era ----
-  let chartBMode = "relapps";
-  const REL_META = [
-    { key: "c_sb",         label: "Same Subclass",    color: "#9CA3AF", dash: [2, 3], width: 1.6, fill: true },
-    { key: "c_fs",         label: "Same Firm+Subcl.", color: "#4B5563", dash: [5, 3], width: 1.7, fill: false },
-    { key: "cip",          label: "CIP",              color: "#3B82F6", dash: [],     width: 2.1, fill: false },
-    { key: "division",     label: "Division",         color: "#1F4E79", dash: [],     width: 2.3, fill: false },
-    { key: "continuation", label: "Continuation",     color: "#0F2D4A", dash: [],     width: 2.6, fill: false },
-  ];
-  const activeRelSeries = new Set(["continuation", "division", "cip", "c_fs", "c_sb"]);
+  // ---- Section 1 Card (B): Examiner Recall@100 by Cited Era (Dedicated, Uncluttered!) ----
   const RECALL_SERIES = [
     { key: "ours",    label: "Ours: H+ Deb+Era",        color: "#1F4E79", dash: [],           width: 2.7 },
     { key: "arcface", label: "Ours: CNXT-L ArcFace+Era",color: "#0F766E", dash: [],           width: 2.1 },
@@ -722,92 +590,6 @@
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
 
-    if (chartBMode === "relapps" && FIG4 && FIG4.panel_b) {
-      const PB = FIG4.panel_b;
-      const bc = PB.bc;
-      const pad = { l: 50, r: 18, t: 20, b: 36 };
-      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
-      const xMin = 0.15, xMax = 1.02, yMin = 0, yMax = 18.2;
-      const xOfC = (c) => pad.l + ((c - xMin) / (xMax - xMin)) * pw;
-      const yOf = (v) => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
-
-      ctx.font = "10px JetBrains Mono, monospace";
-      ctx.textAlign = "right";
-      [0, 4, 8, 12, 16].forEach((tv) => {
-        const y = yOf(tv);
-        ctx.strokeStyle = "#e5e7eb";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-        ctx.fillStyle = "#4b5563";
-        ctx.fillText(`${tv}%`, pad.l - 7, y + 3.5);
-      });
-
-      // Shaded Same Subclass gray baseline
-      if (activeRelSeries.has("c_sb") && PB.series.c_sb) {
-        const h0 = PB.series.c_sb.hist;
-        ctx.save();
-        ctx.beginPath();
-        let started = false;
-        bc.forEach((c, i) => {
-          if (c < xMin) return;
-          const x = xOfC(c), y = yOf(h0[i]);
-          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
-        });
-        ctx.lineTo(xOfC(bc[bc.length - 1]), H - pad.b);
-        ctx.lineTo(xOfC(xMin), H - pad.b);
-        ctx.closePath();
-        ctx.fillStyle = "rgba(229, 231, 235, 0.55)";
-        ctx.fill();
-        ctx.restore();
-      }
-
-      REL_META.forEach((s) => {
-        if (!activeRelSeries.has(s.key) || !PB.series[s.key]) return;
-        const h = PB.series[s.key].hist;
-        ctx.save();
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = s.width;
-        ctx.setLineDash(s.dash);
-        ctx.beginPath();
-        let started = false;
-        bc.forEach((c, i) => {
-          if (c < xMin) return;
-          const x = xOfC(c), y = yOf(h[i]);
-          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      ctx.font = "10px JetBrains Mono, monospace";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#4b5563";
-      [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach((cv) => {
-        ctx.fillText(cv.toFixed(1), xOfC(cv), H - pad.b + 16);
-      });
-      ctx.font = "600 10px Inter, sans-serif";
-      ctx.fillStyle = "#374151";
-      ctx.fillText("Cosine Similarity on Ours: H+ Deb+Era (bin width 0.025)", pad.l + pw / 2, H - 4);
-      ctx.save();
-      ctx.translate(14, pad.t + ph / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillText("Percent of Pairs in Bin (%)", 0, 0);
-      ctx.restore();
-
-      if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < bc.length && bc[hoverIdx] >= xMin) {
-        const hx = xOfC(bc[hoverIdx]);
-        ctx.strokeStyle = "rgba(17,24,39,0.28)";
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, H - pad.b); ctx.stroke();
-        REL_META.forEach((s) => {
-          if (!activeRelSeries.has(s.key) || !PB.series[s.key]) return;
-          ctx.fillStyle = s.color;
-          ctx.beginPath(); ctx.arc(hx, yOf(PB.series[s.key].hist[hoverIdx]), 4.0, 0, Math.PI * 2); ctx.fill();
-        });
-      }
-      return;
-    }
-
     const R = TS.recall_by_bin;
     const n = R.labels.length;
     const pad = { l: 50, r: 18, t: 36, b: 42 };
@@ -817,7 +599,6 @@
     const xOf = (i) => pad.l + (i / (n - 1)) * pw;
     const yOf = (v) => pad.t + ((maxVal - v) / maxVal) * ph;
 
-    // Shade vintage 1976-2001 bins (indices 0..4)
     const xSplit = (xOf(4) + xOf(5)) / 2;
     ctx.fillStyle = "rgba(254, 243, 199, 0.36)";
     ctx.fillRect(pad.l, pad.t, xSplit - pad.l, ph);
@@ -901,25 +682,267 @@
     });
   }
 
-  document.querySelectorAll("[data-chartb]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-chartb]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      chartBMode = btn.dataset.chartb;
-      const rTog = document.getElementById("relAppToggles");
-      if (rTog) rTog.style.display = chartBMode === "relapps" ? "flex" : "none";
-      if (chartBMode === "relapps") {
-        document.getElementById("chartBTitle").textContent = "(B) External Related Apps (Ours: H+ Deb+Era)";
-        document.getElementById("chartBSub").innerHTML = "PatentsView validation across <strong>76,947 parent&ndash;child design applications</strong> (29.3k continuations, 40.1k divisions, 7.5k CIPs) vs. matched same-firm+subclass and same-subclass controls.";
-        document.getElementById("chartBFootnote").innerHTML = "<strong>Crisp external hierarchy on our Navy flagship:</strong> <strong>Continuations (med 0.91; 79.1% &gt; same-firm+subclass)</strong> &gt; <strong>Divisions (0.89; 77.2%)</strong> &gt; <strong>CIPs (0.84; 62.1%)</strong> cleanly separate above same-firm+subclass (0.74) and same-subclass (0.59). Switch tab above for <em>Recall@100 by Cited Era</em>.";
-      } else {
-        document.getElementById("chartBTitle").textContent = "(B) Downstream Damage: Examiner Recall@100 by Cited Era";
-        document.getElementById("chartBSub").textContent = "Across 8,000 unseen 2020–26 queries: fraction of true USPTO Examiner citations recovered in Top-100 causal results, binned by cited patent grant year (1976–2025).";
-        document.getElementById("chartBFootnote").innerHTML = "<strong>Double collapse exposed:</strong> Vanilla SimCLR drops sharply on pre-2002 vintage citations (Era Shortcut Trap), while <strong>#1 Same-Patent (Triplet + Era)</strong> collapses across <em>every</em> decade due to false-negative repulsion. <strong>Ours</strong> dominates across the full 51-year span.";
-      }
-      renderChartB(null);
+  const bCanvas = document.getElementById("chartBCanvas");
+  const bTip = document.getElementById("chartBTooltip");
+  bCanvas.addEventListener("mousemove", (e) => {
+    const rect = bCanvas.getBoundingClientRect();
+    const rx = ((e.clientX - rect.left) / rect.width) * bCanvas.width;
+    const padL = 50, padR = 18;
+    const frac = (rx - padL) / (bCanvas.width - padL - padR);
+    if (frac < 0 || frac > 1) { bTip.classList.add("hidden"); renderChartB(null); return; }
+    const idx = Math.round(frac * (TS.recall_by_bin.labels.length - 1));
+    renderChartB(idx);
+    const R = TS.recall_by_bin;
+    const lines = [`<strong>Cited ${R.labels[idx]}</strong> <span style="opacity:.75">(${R.counts[idx].toLocaleString()} pairs)</span>`];
+    RECALL_SERIES.forEach((s) => {
+      lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${R[s.key][idx].toFixed(2)}%</strong>`);
     });
+    bTip.innerHTML = lines.join("<br/>");
+    bTip.classList.remove("hidden");
+    const leftPx = Math.min(rect.width - 210, Math.max(8, e.clientX - rect.left + 12));
+    bTip.style.left = `${leftPx}px`;
+    bTip.style.top = "36px";
   });
+  bCanvas.addEventListener("mouseleave", () => {
+    bTip.classList.add("hidden");
+    renderChartB(null);
+  });
+
+  // ---- Section 5 Interactive External Validation: Fig. 4(a) Cross-Era z-score & Fig. 4(b) PatentsView Related Apps ----
+  const activeXeZ = new Set(["h_ours", "cnxt_ours", "h_van", "v2b_trp", "v2l_van"]);
+  function renderXeZScore(hoverIdx = null) {
+    const canvas = document.getElementById("xeZScoreCanvas");
+    if (!canvas || !FIG4 || !FIG4.panel_a) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 50, r: 18, t: 22, b: 36 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    const PA = FIG4.panel_a, zbc = PA.zbc, rand = PA.rand_ref;
+    const xMin = -2.2, xMax = 4.2, yMin = 0, yMax = 8.4;
+    const xOfZ = (z) => pad.l + ((z - xMin) / (xMax - xMin)) * pw;
+    const yOf = (v) => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+    ctx.font = "10px JetBrains Mono, monospace";
+    ctx.textAlign = "right";
+    [0, 2, 4, 6, 8].forEach((tv) => {
+      const y = yOf(tv);
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillStyle = "#4b5563";
+      ctx.fillText(`${tv}%`, pad.l - 7, y + 3.5);
+    });
+
+    const x0 = xOfZ(0);
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = "#6b7280"; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(x0, pad.t); ctx.lineTo(x0, H - pad.b); ctx.stroke(); ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    zbc.forEach((z, i) => { const x = xOfZ(z), y = yOf(rand[i]); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.lineTo(xOfZ(zbc[zbc.length - 1]), H - pad.b);
+    ctx.lineTo(xOfZ(zbc[0]), H - pad.b);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(209, 213, 219, 0.55)";
+    ctx.fill();
+    ctx.strokeStyle = "#4B5563";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    zbc.forEach((z, i) => { const x = xOfZ(z), y = yOf(rand[i]); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.stroke();
+    ctx.restore();
+
+    B5_META.forEach((s) => {
+      if (!activeXeZ.has(s.key) || !PA.models[s.key]) return;
+      const h = PA.models[s.key].hist;
+      ctx.save();
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width;
+      ctx.setLineDash(s.dash);
+      ctx.beginPath();
+      zbc.forEach((z, i) => { const x = xOfZ(z), y = yOf(h[i]); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    ctx.font = "600 9.8px Inter, sans-serif";
+    ctx.fillStyle = "#4B5563";
+    ctx.textAlign = "left";
+    ctx.fillText("Shaded gray: Same Random Mod. Subcl. (z = 0)", x0 + 7, pad.t + 13);
+
+    ctx.font = "10px JetBrains Mono, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#4b5563";
+    [-2, -1, 0, 1, 2, 3, 4].forEach((zv) => {
+      ctx.fillText(zv === 0 ? "0" : (zv > 0 ? `+${zv}` : String(zv)), xOfZ(zv), H - pad.b + 16);
+    });
+    ctx.font = "600 10px Inter, sans-serif";
+    ctx.fillStyle = "#374151";
+    ctx.fillText("Standardized Sim. vs. Random Sample (z-score)", pad.l + pw / 2, H - 4);
+    ctx.save();
+    ctx.translate(14, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Percent of Pairs in Bin (%)", 0, 0);
+    ctx.restore();
+
+    if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < zbc.length) {
+      const hx = xOfZ(zbc[hoverIdx]);
+      ctx.strokeStyle = "rgba(17,24,39,0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, H - pad.b); ctx.stroke();
+      ctx.fillStyle = "#4B5563";
+      ctx.beginPath(); ctx.arc(hx, yOf(rand[hoverIdx]), 3.5, 0, Math.PI * 2); ctx.fill();
+      B5_META.forEach((s) => {
+        if (!activeXeZ.has(s.key) || !PA.models[s.key]) return;
+        ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(hx, yOf(PA.models[s.key].hist[hoverIdx]), 4.2, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+  }
+
+  const xeZTog = document.getElementById("xeZScoreToggles");
+  if (xeZTog) {
+    xeZTog.addEventListener("click", (e) => {
+      const btn = e.target.closest(".toggle-chip");
+      if (!btn) return;
+      const key = btn.dataset.xez;
+      if (activeXeZ.has(key) && activeXeZ.size > 1) { activeXeZ.delete(key); btn.classList.remove("active"); }
+      else { activeXeZ.add(key); btn.classList.add("active"); }
+      renderXeZScore(null);
+    });
+  }
+  const xeZCanvas = document.getElementById("xeZScoreCanvas");
+  const xeZTip = document.getElementById("xeZScoreTooltip");
+  if (xeZCanvas && FIG4 && FIG4.panel_a) {
+    xeZCanvas.addEventListener("mousemove", (e) => {
+      const rect = xeZCanvas.getBoundingClientRect();
+      const rx = ((e.clientX - rect.left) / rect.width) * xeZCanvas.width;
+      const padL = 50, padR = 18;
+      const frac = (rx - padL) / (xeZCanvas.width - padL - padR);
+      if (frac < 0 || frac > 1) { xeZTip.classList.add("hidden"); renderXeZScore(null); return; }
+      const PA = FIG4.panel_a;
+      const zHover = -2.2 + frac * (4.2 - (-2.2));
+      let bestI = 0, bestD = 999;
+      PA.zbc.forEach((zv, i) => { const d = Math.abs(zv - zHover); if (d < bestD) { bestD = d; bestI = i; } });
+      renderXeZScore(bestI);
+      const lines = [`<strong>z = ${PA.zbc[bestI] >= 0 ? "+" : ""}${PA.zbc[bestI].toFixed(2)}&sigma;</strong> <span style="opacity:.75">(vs. Same Random)</span>`];
+      lines.push(`<span style="color:#4B5563">&#9679;</span> Random Mod. Subcl.: <strong>${PA.rand_ref[bestI].toFixed(2)}%</strong>`);
+      B5_META.slice().reverse().forEach((s) => {
+        if (!activeXeZ.has(s.key) || !PA.models[s.key]) return;
+        const m = PA.models[s.key];
+        lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${m.hist[bestI].toFixed(2)}%</strong> <span style="opacity:.72">(${m.acc_sub.toFixed(1)}%)</span>`);
+      });
+      xeZTip.innerHTML = lines.join("<br/>");
+      xeZTip.classList.remove("hidden");
+      xeZTip.style.left = `${Math.min(rect.width - 240, Math.max(8, e.clientX - rect.left + 12))}px`;
+      xeZTip.style.top = "28px";
+    });
+    xeZCanvas.addEventListener("mouseleave", () => { xeZTip.classList.add("hidden"); renderXeZScore(null); });
+  }
+
+  const REL_META = [
+    { key: "c_sb",         label: "Same Subclass",    color: "#9CA3AF", dash: [2, 3], width: 1.6 },
+    { key: "c_fs",         label: "Same Firm+Subcl.", color: "#4B5563", dash: [5, 3], width: 1.7 },
+    { key: "cip",          label: "CIP",              color: "#3B82F6", dash: [],     width: 2.1 },
+    { key: "division",     label: "Division",         color: "#1F4E79", dash: [],     width: 2.3 },
+    { key: "continuation", label: "Continuation",     color: "#0F2D4A", dash: [],     width: 2.6 },
+  ];
+  const activeRelSeries = new Set(["continuation", "division", "cip", "c_fs", "c_sb"]);
+  function renderRelApps(hoverIdx = null) {
+    const canvas = document.getElementById("relAppCanvas");
+    if (!canvas || !FIG4 || !FIG4.panel_b) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 50, r: 18, t: 22, b: 36 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    const PB = FIG4.panel_b, bc = PB.bc;
+    const xMin = 0.15, xMax = 1.02, yMin = 0, yMax = 18.2;
+    const xOfC = (c) => pad.l + ((c - xMin) / (xMax - xMin)) * pw;
+    const yOf = (v) => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+    ctx.font = "10px JetBrains Mono, monospace";
+    ctx.textAlign = "right";
+    [0, 4, 8, 12, 16].forEach((tv) => {
+      const y = yOf(tv);
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillStyle = "#4b5563";
+      ctx.fillText(`${tv}%`, pad.l - 7, y + 3.5);
+    });
+
+    if (activeRelSeries.has("c_sb") && PB.series.c_sb) {
+      const h0 = PB.series.c_sb.hist;
+      ctx.save();
+      ctx.beginPath();
+      let started = false;
+      bc.forEach((c, i) => {
+        if (c < xMin) return;
+        const x = xOfC(c), y = yOf(h0[i]);
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(xOfC(bc[bc.length - 1]), H - pad.b);
+      ctx.lineTo(xOfC(xMin), H - pad.b);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(229, 231, 235, 0.55)";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    REL_META.forEach((s) => {
+      if (!activeRelSeries.has(s.key) || !PB.series[s.key]) return;
+      const h = PB.series[s.key].hist;
+      ctx.save();
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width;
+      ctx.setLineDash(s.dash);
+      ctx.beginPath();
+      let started = false;
+      bc.forEach((c, i) => {
+        if (c < xMin) return;
+        const x = xOfC(c), y = yOf(h[i]);
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    ctx.font = "10px JetBrains Mono, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#4b5563";
+    [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach((cv) => {
+      ctx.fillText(cv.toFixed(1), xOfC(cv), H - pad.b + 16);
+    });
+    ctx.font = "600 10px Inter, sans-serif";
+    ctx.fillStyle = "#374151";
+    ctx.fillText("Cosine Similarity on Ours: H+ Deb+Era (bin width 0.025)", pad.l + pw / 2, H - 4);
+    ctx.save();
+    ctx.translate(14, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Percent of Pairs in Bin (%)", 0, 0);
+    ctx.restore();
+
+    if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < bc.length && bc[hoverIdx] >= xMin) {
+      const hx = xOfC(bc[hoverIdx]);
+      ctx.strokeStyle = "rgba(17,24,39,0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, H - pad.b); ctx.stroke();
+      REL_META.forEach((s) => {
+        if (!activeRelSeries.has(s.key) || !PB.series[s.key]) return;
+        ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(hx, yOf(PB.series[s.key].hist[hoverIdx]), 4.0, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+  }
 
   const relTog = document.getElementById("relAppToggles");
   if (relTog) {
@@ -929,53 +952,41 @@
       const key = btn.dataset.rel;
       if (activeRelSeries.has(key) && activeRelSeries.size > 1) { activeRelSeries.delete(key); btn.classList.remove("active"); }
       else { activeRelSeries.add(key); btn.classList.add("active"); }
-      renderChartB(null);
+      renderRelApps(null);
     });
   }
-
-  const bCanvas = document.getElementById("chartBCanvas");
-  const bTip = document.getElementById("chartBTooltip");
-  bCanvas.addEventListener("mousemove", (e) => {
-    const rect = bCanvas.getBoundingClientRect();
-    const rx = ((e.clientX - rect.left) / rect.width) * bCanvas.width;
-    const padL = 50, padR = 18;
-    const frac = (rx - padL) / (bCanvas.width - padL - padR);
-    if (frac < 0 || frac > 1) { bTip.classList.add("hidden"); renderChartB(null); return; }
-    if (chartBMode === "relapps" && FIG4 && FIG4.panel_b) {
+  const relCanvas = document.getElementById("relAppCanvas");
+  const relTip = document.getElementById("relAppTooltip");
+  if (relCanvas && FIG4 && FIG4.panel_b) {
+    relCanvas.addEventListener("mousemove", (e) => {
+      const rect = relCanvas.getBoundingClientRect();
+      const rx = ((e.clientX - rect.left) / rect.width) * relCanvas.width;
+      const padL = 50, padR = 18;
+      const frac = (rx - padL) / (relCanvas.width - padL - padR);
+      if (frac < 0 || frac > 1) { relTip.classList.add("hidden"); renderRelApps(null); return; }
       const PB = FIG4.panel_b;
       const cHover = 0.15 + frac * (1.02 - 0.15);
       let bestI = 0, bestD = 999;
       PB.bc.forEach((cv, i) => { const d = Math.abs(cv - cHover); if (d < bestD) { bestD = d; bestI = i; } });
-      renderChartB(bestI);
+      renderRelApps(bestI);
       const lines = [`<strong>Cosine ${PB.bc[bestI].toFixed(3)}</strong> <span style="opacity:.75">(Ours: H+ Deb+Era)</span>`];
       REL_META.slice().reverse().forEach((s) => {
         if (!activeRelSeries.has(s.key) || !PB.series[s.key]) return;
         const it = PB.series[s.key];
         lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${it.hist[bestI].toFixed(2)}%</strong> <span style="opacity:.72">(med ${it.med.toFixed(2)})</span>`);
       });
-      bTip.innerHTML = lines.join("<br/>");
-    } else {
-      const idx = Math.round(frac * (TS.recall_by_bin.labels.length - 1));
-      renderChartB(idx);
-      const R = TS.recall_by_bin;
-      const lines = [`<strong>Cited ${R.labels[idx]}</strong> <span style="opacity:.75">(${R.counts[idx].toLocaleString()} pairs)</span>`];
-      RECALL_SERIES.forEach((s) => {
-        lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${R[s.key][idx].toFixed(2)}%</strong>`);
-      });
-      bTip.innerHTML = lines.join("<br/>");
-    }
-    bTip.classList.remove("hidden");
-    const leftPx = Math.min(rect.width - 230, Math.max(8, e.clientX - rect.left + 12));
-    bTip.style.left = `${leftPx}px`;
-    bTip.style.top = "30px";
-  });
-  bCanvas.addEventListener("mouseleave", () => {
-    bTip.classList.add("hidden");
-    renderChartB(null);
-  });
+      relTip.innerHTML = lines.join("<br/>");
+      relTip.classList.remove("hidden");
+      relTip.style.left = `${Math.min(rect.width - 230, Math.max(8, e.clientX - rect.left + 12))}px`;
+      relTip.style.top = "28px";
+    });
+    relCanvas.addEventListener("mouseleave", () => { relTip.classList.add("hidden"); renderRelApps(null); });
+  }
 
   renderEraDriftChart();
   renderChartB();
+  renderXeZScore();
+  renderRelApps();
 
   // ---- 4. Section 2: Interactive Search Explorer (Examiner vs Ours) ----
   const QUERIES = DATA.queries;
@@ -1287,10 +1298,10 @@
   renderQueryStrip();
   renderComparisonStage(QUERIES[0]);
 
-  // ---- 5. Render Protected Publication Figures (Harmonized Strict 39-Model Figs 2, 3, 6; Fig 4 is interactive in Section 1!) ----
-  drawProtectedFigure("fig2Canvas", "assets/figs/fig2_mech.webp?v=20261229f");
-  drawProtectedFigure("fig3Canvas", "assets/figs/fig3_geom.webp?v=20261229f");
-  drawProtectedFigure("fig5Canvas", "assets/figs/fig5_cutoff.webp?v=20261229f");
+  // ---- 5. Render Protected Publication Figures (Harmonized Strict 39-Model Figs 2, 3, 6) ----
+  drawProtectedFigure("fig2Canvas", "assets/figs/fig2_mech.webp?v=20261229g");
+  drawProtectedFigure("fig3Canvas", "assets/figs/fig3_geom.webp?v=20261229g");
+  drawProtectedFigure("fig5Canvas", "assets/figs/fig5_cutoff.webp?v=20261229g");
 
   // ---- 6. Interactive 39-Model Strict Locked Leaderboard ----
   let lbSortKey = "m20";
