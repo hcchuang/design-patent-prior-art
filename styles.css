@@ -468,6 +468,10 @@ body {
   gap: 12px;
   margin-bottom: 10px;
 }
+.charts-two-col .chart-card-head {
+  flex-direction: column;
+  gap: 8px;
+}
 
 .chart-card h3 {
   margin: 0 0 4px;
@@ -1097,7 +1101,7 @@ body {
 .lb-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.81rem;
+  font-size: 0.74rem;
   white-space: nowrap;
 }
 
@@ -1105,7 +1109,7 @@ body {
   background: #f8fafc;
   color: var(--ink);
   font-weight: 700;
-  padding: 10px 9px;
+  padding: 9px 5px;
   text-align: right;
   border-bottom: 1.5px solid var(--border-strong);
   cursor: pointer;
@@ -1119,17 +1123,17 @@ body {
 .lb-table th:hover { color: var(--navy); background: var(--navy-soft); }
 
 .lb-table td {
-  padding: 8px 9px;
+  padding: 7px 5px;
   text-align: right;
   border-bottom: 1px solid var(--border);
   font-family: "JetBrains Mono", monospace;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
 }
 
 .lb-table td.col-name {
   font-family: "Inter", sans-serif;
   font-weight: 500;
-  font-size: 0.82rem;
+  font-size: 0.76rem;
 }
 
 .lb-table tbody tr:hover { background: #f9fafb; }
