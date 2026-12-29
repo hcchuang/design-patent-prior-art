@@ -117,7 +117,7 @@
   const B5 = TS.back5yr;
   const B5_META = [
     { key: "v2l_van",   label: "v2-L Vanilla SimCLR",     color: "#7C3AED", dash: [2, 3],       width: 2.2 },
-    { key: "v2b_trp",   label: "#1 Re-ID (v2-B Triplet)", color: "#B91C1C", dash: [6, 3],       width: 2.3 },
+    { key: "v2b_trp",   label: "#1 Same-Pat. (v2-B Trip)", color: "#B91C1C", dash: [6, 3],       width: 2.3 },
     { key: "h_van",     label: "H+ Vanilla SimCLR",       color: "#D97706", dash: [6, 3, 2, 3], width: 2.2 },
     { key: "cnxt_ours", label: "Ours: CNXT-L Deb+Era",    color: "#15803D", dash: [],           width: 2.7 },
     { key: "h_ours",    label: "Ours: DINOv3-H+ Deb+Era", color: "#1F4E79", dash: [],           width: 3.1 },
@@ -576,7 +576,7 @@
     { key: "ours",    label: "Ours: H+ Deb+Era",        color: "#1F4E79", dash: [],           width: 2.7 },
     { key: "arcface", label: "Ours: CNXT-L ArcFace+Era",color: "#0F766E", dash: [],           width: 2.1 },
     { key: "vanilla", label: "H+ Vanilla SimCLR",       color: "#D97706", dash: [6, 3, 2, 3], width: 2.2 },
-    { key: "triplet", label: "#1 Re-ID: Triplet + Era", color: "#B91C1C", dash: [6, 3],       width: 2.2 },
+    { key: "triplet", label: "#1 Same-Pat.: Trip+Era", color: "#B91C1C", dash: [6, 3],       width: 2.2 },
   ];
 
   function renderChartB(hoverIdx = null) {
@@ -856,7 +856,7 @@
         `Ours (Debiased + Era): <strong>${rO}</strong> &middot; ` +
         `CNXT-L ArcFace + Era: <strong>${rA}</strong> &middot; ` +
         `Vanilla SimCLR: <strong>${rV}</strong> &middot; ` +
-        `#1 Re-ID (Triplet + Era): <strong>${rT}</strong>.`;
+        `#1 Same-Patent (Triplet + Era): <strong>${rT}</strong>.`;
     } else {
       insightEl.textContent = "Side-by-side causal retrieval across all 918,019 canonical patents.";
     }
@@ -904,7 +904,7 @@
       bWrap.classList.remove("hidden");
       bRail.className = "row-rail rail-base" + (activeBaseline === "arcface" ? " rail-compact" : "");
       if (activeBaseline === "vanilla") bRail.innerHTML = "<span>Vanilla<br/>SimCLR<br/>(840M)</span>";
-      else if (activeBaseline === "triplet") bRail.innerHTML = "<span>#1 Re-ID<br/>Triplet<br/>+ Era</span>";
+      else if (activeBaseline === "triplet") bRail.innerHTML = "<span>#1 Same-Pat.<br/>Triplet<br/>+ Era</span>";
       else bRail.innerHTML = "<span>CNXT-L<br/>ArcFace<br/>+ Era</span>";
       gBase.innerHTML = "";
       gBase.appendChild(buildCard(qCardItem, "query", q));
@@ -1025,9 +1025,9 @@
   renderComparisonStage(QUERIES[0]);
 
   // ---- 5. Render Protected Publication Figures (Harmonized Strict 39-Model Figs 2, 3, 6) ----
-  drawProtectedFigure("fig2Canvas", "assets/figs/fig2_mech.webp?v=20261229c");
-  drawProtectedFigure("fig3Canvas", "assets/figs/fig3_geom.webp?v=20261229c");
-  drawProtectedFigure("fig5Canvas", "assets/figs/fig5_cutoff.webp?v=20261229c");
+  drawProtectedFigure("fig2Canvas", "assets/figs/fig2_mech.webp?v=20261229d");
+  drawProtectedFigure("fig3Canvas", "assets/figs/fig3_geom.webp?v=20261229d");
+  drawProtectedFigure("fig5Canvas", "assets/figs/fig5_cutoff.webp?v=20261229d");
 
   // ---- 6. Interactive 39-Model Strict Locked Leaderboard ----
   let lbSortKey = "m20";
