@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261229g" />
+  <link rel="stylesheet" href="styles.css?v=20261229h" />
 </head>
 <body>
   <!-- Sticky Academic Header -->
@@ -109,6 +109,7 @@
               <button class="tab-btn" data-back5="all">All-Corpus</button>
               <button class="tab-btn" data-back5="top10">Top-10 Closest</button>
               <button class="tab-btn" data-back5="crowding">Same-Year Crowding</button>
+              <button class="tab-btn" data-back5="grants">51-Yr Grants</button>
             </div>
           </div>
           <div class="series-toggles" id="back5Toggles">
@@ -124,7 +125,7 @@
             <div id="back5Tooltip" class="chart-tooltip hidden"></div>
           </div>
           <p class="chart-footnote" id="back5Footnote">
-            <strong>Visual smoking gun:</strong> Both <strong>#1 Same-Patent Triplet (216 &rarr; 104 &rarr; 93; &rho; = +0.81 with ink)</strong> and <strong>Vanilla SimCLR (v2-L: 217 &rarr; 93, &rho; = +0.74; H+: 134 &rarr; 97, <em>r</em> = +0.62)</strong> mirror scanner ink darkness (shaded gray, right axis), inventing a fake design-novelty surge at 2002. <strong>Ours (DINOv3-H+ &amp; CNXT-L Deb+Era)</strong> stay flat within <strong>94–108</strong> across all 46 years (|&rho;| &le; 0.15 with ink; 2001&rarr;2002 shift &lt; 1 pt). Switch tabs above to inspect <em>All-Corpus</em>, <em>Top-10 Closest</em>, or <em>Same-Year Crowding</em>.
+            <strong>Visual smoking gun:</strong> Both <strong>#1 Same-Patent Triplet (216 &rarr; 104 &rarr; 93; &rho; = +0.81 with ink)</strong> and <strong>Vanilla SimCLR (v2-L: 217 &rarr; 93, &rho; = +0.74; H+: 134 &rarr; 97, <em>r</em> = +0.62)</strong> mirror scanner ink darkness (shaded gray, right axis), inventing a fake design-novelty surge at 2002. <strong>Ours (DINOv3-H+ &amp; CNXT-L Deb+Era)</strong> stay flat within <strong>94–108</strong> across all 46 years (|&rho;| &le; 0.15 with ink; 2001&rarr;2002 shift &lt; 1 pt). Switch tabs above to inspect <em>All-Corpus</em>, <em>Top-10 Closest</em>, <em>Same-Year Crowding</em>, or <em>51-Yr Grants</em>.
           </p>
         </div>
 
@@ -180,19 +181,42 @@
           </div>
         </div>
 
-        <!-- Clean 2-Column Downstream Era-Damage Row (All time-series focused on the 2002 Era Problem!) -->
+        <!-- Clean 2-Column Downstream Era-Damage Row (Zero Tab Clutter!) -->
         <div class="charts-two-col">
-          <!-- Left: True Examiner-Cited Twin Similarity Collapse (Tabs: Twins / Background Drift / 51-Yr Grants) -->
+          <!-- Left: Cross-Era Citations vs Same Random Modern Sample (z-score) -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>
-                <h3 id="chartCTitle">(A) Examiner-Cited Twin Similarity Collapse (1976–2025)</h3>
+                <h3>(A) Cross-Era Citations vs. Same Random Sample (<em>z</em>-score)</h3>
+                <p class="chart-sub">Standardized similarity of unseen 2020–26 &rarr; 1976–01 examiner citations relative to the <em>exact same</em> matched modern (2002–26) same-subclass random sample (<em>z</em> = 0, shaded gray).</p>
+              </div>
+            </div>
+            <div class="series-toggles" id="xeZScoreToggles">
+              <button class="toggle-chip active" data-xez="h_ours" style="--chip-color:#1F4E79;">Ours: H+ Deb+Era (67.8%)</button>
+              <button class="toggle-chip active" data-xez="cnxt_ours" style="--chip-color:#15803D;">Ours: CNXT-L Deb+Era (70.0%)</button>
+              <button class="toggle-chip active" data-xez="h_van" style="--chip-color:#D97706;">H+ Vanilla (63.7%)</button>
+              <button class="toggle-chip active" data-xez="v2b_trp" style="--chip-color:#B91C1C;">#1 Same-Pat. (57.0%)</button>
+              <button class="toggle-chip active" data-xez="v2l_van" style="--chip-color:#7C3AED;">v2-L Vanilla (53.9%)</button>
+            </div>
+            <div class="canvas-chart-wrap">
+              <canvas id="xeZScoreCanvas" width="640" height="310"></canvas>
+              <div id="xeZScoreTooltip" class="chart-tooltip hidden"></div>
+            </div>
+            <p class="chart-footnote">
+              <strong>Same-patent models collapse onto random:</strong> Against modern distractors, <strong>#1 Same-Pat. (57.0%, +0.05&sigma;)</strong> and <strong>v2-L Vanilla (53.9%, +0.05&sigma;)</strong> sit right on top of the random baseline (<em>z</em> = 0), whereas <strong>Ours</strong> (H+ <strong>67.8%, +0.48&sigma;</strong>; CNXT-L <strong>70.0%, +0.53&sigma;</strong>) shift cleanly right.
+            </p>
+          </div>
+
+          <!-- Right: Examiner-Cited Twin Similarity Collapse (Tabs: Examiner Twins / Background Drift) -->
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3 id="chartCTitle">(B) Examiner-Cited Twin Similarity Collapse (1976–2025)</h3>
                 <p class="chart-sub" id="chartCSub">Cosine similarity between modern 2020–26 patents and their <em>actual USPTO Examiner-cited prior art</em> by cited year (indexed to 2020–25 = 100%).</p>
               </div>
               <div class="tab-switch">
                 <button class="tab-btn active" data-chartc="exsim">Examiner Twins</button>
                 <button class="tab-btn" data-chartc="drift">Background Drift</button>
-                <button class="tab-btn" data-chartc="grants">51-Yr Grants</button>
               </div>
             </div>
             <div class="series-toggles" id="eraDriftToggles">
@@ -202,28 +226,11 @@
               <button class="toggle-chip active" data-series="v2l_van" style="--chip-color:#7C3AED;">v2-L Vanilla SimCLR</button>
             </div>
             <div class="canvas-chart-wrap">
-              <canvas id="eraDriftChart" width="640" height="305"></canvas>
+              <canvas id="eraDriftChart" width="640" height="295"></canvas>
               <div id="eraDriftTooltip" class="chart-tooltip hidden"></div>
             </div>
             <p class="chart-footnote" id="chartCFootnote">
               <strong>Real prior-art twins penalized by 33%–55%:</strong> Even on verified examiner-cited visual matches, Vanilla SimCLR drops down to <strong>45.5%–66.9%</strong> on pre-2002 citations, while <strong>Ours</strong> retains <strong>89%–90%</strong> across all 50 years.
-            </p>
-          </div>
-
-          <!-- Right: Downstream Damage — Examiner Prior-Art Recall@100 by Cited Era -->
-          <div class="chart-card">
-            <div class="chart-card-head">
-              <div>
-                <h3 id="chartBTitle">(B) Downstream Damage: Examiner Recall@100 by Cited Era</h3>
-                <p class="chart-sub" id="chartBSub">Across 8,000 unseen 2020–26 queries: fraction of true USPTO Examiner citations recovered in Top-100 causal results, binned by cited patent grant year (1976–2025).</p>
-              </div>
-            </div>
-            <div class="canvas-chart-wrap">
-              <canvas id="chartBCanvas" width="640" height="340"></canvas>
-              <div id="chartBTooltip" class="chart-tooltip hidden"></div>
-            </div>
-            <p class="chart-footnote" id="chartBFootnote">
-              <strong>Double collapse exposed:</strong> Vanilla SimCLR drops sharply on pre-2002 vintage citations (Era Shortcut Trap), while <strong>#1 Same-Patent (Triplet + Era)</strong> collapses across <em>every</em> decade due to false-negative repulsion. <strong>Ours</strong> dominates across the full 51-year span.
             </p>
           </div>
         </div>
@@ -515,33 +522,26 @@
           </p>
         </div>
 
-        <!-- Clean 2-Column Interactive External Validation Row (Paper Figure 4a & 4b, Zero Tab Clutter!) -->
+        <!-- Clean 2-Column Downstream Recall & External Validation Row -->
         <div class="charts-two-col" style="margin-bottom:22px;">
-          <!-- Interactive Fig 4(a): Cross-Era Citations vs Same Random Modern Sample (z-score) -->
+          <!-- Left: Downstream Damage — Examiner Recall@100 by Cited Era -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>
-                <h3>(a) Cross-Era Citations vs. Same Random Sample (<em>z</em>-score)</h3>
-                <p class="chart-sub">Standardized similarity of unseen 2020–26 &rarr; 1976–01 examiner citations relative to the <em>exact same</em> matched modern (2002–26) same-subclass random sample (<em>z</em> = 0, shaded gray).</p>
+                <h3 id="chartBTitle">(a) Downstream Damage: Examiner Recall@100 by Cited Era</h3>
+                <p class="chart-sub" id="chartBSub">Across 8,000 unseen 2020–26 queries: fraction of true USPTO Examiner citations recovered in Top-100 causal results, binned by cited patent grant year (1976–2025).</p>
               </div>
             </div>
-            <div class="series-toggles" id="xeZScoreToggles">
-              <button class="toggle-chip active" data-xez="h_ours" style="--chip-color:#1F4E79;">Ours: H+ Deb+Era (67.8%)</button>
-              <button class="toggle-chip active" data-xez="cnxt_ours" style="--chip-color:#15803D;">Ours: CNXT-L Deb+Era (70.0%)</button>
-              <button class="toggle-chip active" data-xez="h_van" style="--chip-color:#D97706;">H+ Vanilla (63.7%)</button>
-              <button class="toggle-chip active" data-xez="v2b_trp" style="--chip-color:#B91C1C;">#1 Same-Pat. (57.0%)</button>
-              <button class="toggle-chip active" data-xez="v2l_van" style="--chip-color:#7C3AED;">v2-L Vanilla (53.9%)</button>
-            </div>
             <div class="canvas-chart-wrap">
-              <canvas id="xeZScoreCanvas" width="640" height="310"></canvas>
-              <div id="xeZScoreTooltip" class="chart-tooltip hidden"></div>
+              <canvas id="chartBCanvas" width="640" height="345"></canvas>
+              <div id="chartBTooltip" class="chart-tooltip hidden"></div>
             </div>
-            <p class="chart-footnote">
-              <strong>Same-patent models collapse onto random:</strong> Against modern distractors, <strong>#1 Same-Pat. (57.0%, +0.05&sigma;)</strong> and <strong>v2-L Vanilla (53.9%, +0.05&sigma;)</strong> sit right on top of the random baseline (<em>z</em> = 0), whereas <strong>Ours</strong> (H+ <strong>67.8%, +0.48&sigma;</strong>; CNXT-L <strong>70.0%, +0.53&sigma;</strong>) shift cleanly right.
+            <p class="chart-footnote" id="chartBFootnote">
+              <strong>Double collapse exposed:</strong> Vanilla SimCLR drops sharply on pre-2002 vintage citations (Era Shortcut Trap), while <strong>#1 Same-Patent (Triplet + Era)</strong> collapses across <em>every</em> decade due to false-negative repulsion. <strong>Ours</strong> dominates across the full 51-year span.
             </p>
           </div>
 
-          <!-- Interactive Fig 4(b): External PatentsView Related Applications on Ours: H+ Deb+Era -->
+          <!-- Right: External PatentsView Related Applications on Ours: H+ Deb+Era -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>
@@ -557,7 +557,7 @@
               <button class="toggle-chip active" data-rel="c_sb" style="--chip-color:#9CA3AF;">Same Subclass (0.59)</button>
             </div>
             <div class="canvas-chart-wrap">
-              <canvas id="relAppCanvas" width="640" height="310"></canvas>
+              <canvas id="relAppCanvas" width="640" height="315"></canvas>
               <div id="relAppTooltip" class="chart-tooltip hidden"></div>
             </div>
             <p class="chart-footnote">
@@ -599,7 +599,7 @@
     </div>
   </footer>
 
-  <script src="data/site_data.js?v=20261229g"></script>
-  <script src="app.js?v=20261229g"></script>
+  <script src="data/site_data.js?v=20261229h"></script>
+  <script src="app.js?v=20261229h"></script>
 </body>
 </html>

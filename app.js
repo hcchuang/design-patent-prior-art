@@ -139,10 +139,109 @@
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
 
+    const isGrants = b5Mode === "grants";
     const isCrowd = b5Mode === "crowding";
-    const years = isCrowd ? TS.years : B5.years;
+    const years = (isCrowd || isGrants) ? TS.years : B5.years;
     const n = years.length;
-    const inkVals = isCrowd ? TS.ink_pct : B5_INK_46;
+    const inkVals = (isCrowd || isGrants) ? TS.ink_pct : B5_INK_46;
+    const inkMax = 8.4;
+    const yInk = (v) => pad.t + ((inkMax - v) / inkMax) * ph;
+
+    if (isGrants) {
+      const counts = TS.counts;
+      const maxC = 72000;
+      const bw = pw / n;
+      const yC = (c) => pad.t + ((maxC - c) / maxC) * ph;
+      const xBarCenter = (i) => pad.l + (i + 0.5) * bw;
+      const x2002 = pad.l + (2002 - 1976) * bw;
+
+      ctx.fillStyle = "rgba(254, 243, 199, 0.28)";
+      ctx.fillRect(pad.l, pad.t, x2002 - pad.l, ph);
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#92400e";
+      ctx.fillText("■ 1976–2001 Microfilm / PDF Scans (mean 5.44% ink)", pad.l + 8, pad.t + 15);
+      ctx.fillStyle = "#1F4E79";
+      ctx.fillText("■ 2002–2026 Born-Digital CAD (4:1 volume surge, 1.71% ink)", x2002 + 8, pad.t + 15);
+
+      ctx.font = "10.5px JetBrains Mono, monospace";
+      ctx.textAlign = "right";
+      [0, 20000, 40000, 60000].forEach((c) => {
+        const y = yC(c);
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+        ctx.fillStyle = "#4b5563";
+        ctx.fillText(`${c / 1000}k`, pad.l - 8, y + 3.5);
+      });
+
+      counts.forEach((c, i) => {
+        const x = pad.l + i * bw, y = yC(c), isVint = years[i] <= 2001;
+        ctx.fillStyle = hoverIdx === i
+          ? (isVint ? "#b45309" : "#1F4E79")
+          : (isVint ? "rgba(217, 119, 6, 0.58)" : "rgba(31, 78, 121, 0.52)");
+        ctx.fillRect(x + 1.5, y, Math.max(3, bw - 3), H - pad.b - y);
+      });
+
+      if (showB5Ink && inkVals && inkVals.length === n) {
+        ctx.save();
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        inkVals.forEach((v, i) => {
+          const x = xBarCenter(i), y = yInk(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(W - pad.r, pad.t); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+        ctx.font = "10px JetBrains Mono, monospace";
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#475569";
+        [0, 2, 4, 6, 8].forEach((iv) => {
+          const y = yInk(iv);
+          ctx.beginPath(); ctx.moveTo(W - pad.r, y); ctx.lineTo(W - pad.r + 4, y); ctx.stroke();
+          ctx.fillText(`${iv}%`, W - pad.r + 7, y + 3.5);
+        });
+        ctx.save();
+        ctx.translate(W - 13, pad.t + ph / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.font = "600 10.5px Inter, sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.fillText("Dark-Ink Coverage (%)", 0, 0);
+        ctx.restore();
+        ctx.restore();
+      }
+
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x2002, pad.t); ctx.lineTo(x2002, H - pad.b); ctx.stroke(); ctx.restore();
+
+      ctx.font = "10.5px JetBrains Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#4b5563";
+      [1976, 1981, 1985, 1990, 1995, 2002, 2005, 2010, 2015, 2020, 2026].forEach((yr) => {
+        const xi = years.indexOf(yr);
+        if (xi >= 0) ctx.fillText(String(yr), xBarCenter(xi), H - pad.b + 17);
+      });
+      ctx.save();
+      ctx.translate(16, pad.t + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.fillStyle = "#374151";
+      ctx.fillText("Annual Standardized Design Grants", 0, 0);
+      ctx.restore();
+
+      if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n && showB5Ink && inkVals) {
+        const hx = xBarCenter(hoverIdx);
+        ctx.fillStyle = "#334155";
+        ctx.beginPath(); ctx.arc(hx, yInk(inkVals[hoverIdx]), 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      return;
+    }
+
     const seriesList = isCrowd ? B5_META.filter((s) => TS.crowding_pct_dev[s.key]) : B5_META;
     const getVals = (key) => (isCrowd ? TS.crowding_pct_dev[key] : B5.models[key][B5_FIELD[b5Mode]]);
 
@@ -157,8 +256,6 @@
     const yMax = Math.ceil((hi + (isCrowd ? 10 : 2)) / step) * step;
     const xOf = (i) => pad.l + (i / (n - 1)) * pw;
     const yOf = (v) => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
-    const inkMax = 8.4;
-    const yInk = (v) => pad.t + ((inkMax - v) / inkMax) * ph;
 
     const x2002 = xOf(years.indexOf(2002));
     ctx.fillStyle = showB5Ink ? "rgba(254, 243, 199, 0.28)" : "rgba(254, 243, 199, 0.42)";
@@ -285,6 +382,7 @@
     all: "Same backward 5-year mean cosine similarity across the <strong>entire archive</strong> (all product classes pooled; 866,263 pure line-art patents; left axis, 2012–2026 = 100), overlaid with annual <strong>Dark-Ink Coverage (%)</strong> (shaded gray, right axis).",
     top10: "Mean similarity of each patent to its <strong>10 closest designs</strong> granted in the preceding 5 years (400 queries/yr vs. 12,000 random prior-5-year patents; left axis, 2012–2026 = 100), overlaid with annual <strong>Dark-Ink Coverage (%)</strong> (shaded gray, right axis).",
     crowding: "Within-year mean pairwise cosine deviation (<strong>% vs. 2015–2026 CAD baseline</strong>, 1,000 pure line-art patents/yr across 1976–2026)&mdash;Vanilla SimCLR exhibits a spurious +59% to +254% pre-2002 crowding spike mirroring ink darkness, while Ours stays flat near 0%.",
+    grants: "Annual U.S. design patent grants standardized in our <strong>918,019-patent archive (1976–2026)</strong>&mdash;expanding nearly 10&times; across the 2002 microfilm-to-CAD boundary (post-2002 grants outnumber pre-2002 by &gt;4:1) while mean dark-ink coverage drops &gt;3&times; (right axis).",
   };
 
   document.querySelectorAll("[data-back5]").forEach((btn) => {
@@ -293,8 +391,13 @@
       btn.classList.add("active");
       b5Mode = btn.dataset.back5;
       document.getElementById("back5Sub").innerHTML = B5_TEXT[b5Mode];
-      const trpChip = document.querySelector('#back5Toggles [data-series="v2b_trp"]');
-      if (trpChip) trpChip.style.opacity = b5Mode === "crowding" ? "0.42" : "1";
+      document.querySelectorAll("#back5Toggles .toggle-chip").forEach((ch) => {
+        const s = ch.dataset.series;
+        if (s === "ink_pct") ch.style.opacity = "1";
+        else if (b5Mode === "grants") ch.style.opacity = "0.35";
+        else if (b5Mode === "crowding" && s === "v2b_trp") ch.style.opacity = "0.40";
+        else ch.style.opacity = "1";
+      });
       renderBack5(null);
     });
   });
@@ -323,23 +426,34 @@
       const rx = ((e.clientX - rect.left) / rect.width) * b5Canvas.width;
       const frac = (rx - B5_PAD.l) / (b5Canvas.width - B5_PAD.l - B5_PAD.r);
       if (frac < 0 || frac > 1) { b5Tip.classList.add("hidden"); renderBack5(null); return; }
+      const isGrants = b5Mode === "grants";
       const isCrowd = b5Mode === "crowding";
-      const years = isCrowd ? TS.years : B5.years;
-      const inkVals = isCrowd ? TS.ink_pct : B5_INK_46;
-      const idx = Math.round(frac * (years.length - 1));
+      const years = (isCrowd || isGrants) ? TS.years : B5.years;
+      const inkVals = (isCrowd || isGrants) ? TS.ink_pct : B5_INK_46;
+      const idx = Math.min(years.length - 1, Math.max(0, Math.round(frac * (years.length - 1))));
       renderBack5(idx);
-      const lines = isCrowd
-        ? [`<strong>${years[idx]}</strong> <span style="opacity:.75">(Same-Year Crowding vs. CAD)</span>`]
-        : [`<strong>${years[idx]}</strong> <span style="opacity:.75">(vs. ${years[idx] - 5}–${years[idx] - 1})</span>`];
-      const seriesList = isCrowd ? B5_META.filter((s) => TS.crowding_pct_dev[s.key]) : B5_META;
-      seriesList.slice().reverse().forEach((s) => {
-        if (!activeB5.has(s.key)) return;
-        const val = isCrowd ? TS.crowding_pct_dev[s.key][idx] : B5.models[s.key][B5_FIELD[b5Mode]][idx];
-        const fmt = isCrowd ? `${val >= 0 ? "+" : ""}${val.toFixed(1)}%` : val.toFixed(1);
-        lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${fmt}</strong>`);
-      });
-      if (showB5Ink && inkVals && inkVals.length === years.length) {
-        lines.push(`<span style="color:#64748B">&#9679;</span> Dark-Ink Coverage: <strong>${inkVals[idx].toFixed(2)}%</strong>`);
+      let lines;
+      if (isGrants) {
+        const eraTag = years[idx] <= 2001 ? "Microfilm/PDF Era" : "Born-Digital CAD Era";
+        lines = [
+          `<strong>${years[idx]}</strong> <span style="opacity:.75">(${eraTag})</span>`,
+          `Standardized grants: <strong>${TS.counts[idx].toLocaleString()}</strong>`,
+        ];
+        if (showB5Ink && inkVals) lines.push(`<span style="color:#475569">&#9679;</span> Dark-Ink Coverage: <strong>${inkVals[idx].toFixed(2)}%</strong>`);
+      } else {
+        lines = isCrowd
+          ? [`<strong>${years[idx]}</strong> <span style="opacity:.75">(Same-Year Crowding vs. CAD)</span>`]
+          : [`<strong>${years[idx]}</strong> <span style="opacity:.75">(vs. ${years[idx] - 5}–${years[idx] - 1})</span>`];
+        const seriesList = isCrowd ? B5_META.filter((s) => TS.crowding_pct_dev[s.key]) : B5_META;
+        seriesList.slice().reverse().forEach((s) => {
+          if (!activeB5.has(s.key)) return;
+          const val = isCrowd ? TS.crowding_pct_dev[s.key][idx] : B5.models[s.key][B5_FIELD[b5Mode]][idx];
+          const fmt = isCrowd ? `${val >= 0 ? "+" : ""}${val.toFixed(1)}%` : val.toFixed(1);
+          lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${fmt}</strong>`);
+        });
+        if (showB5Ink && inkVals && inkVals.length === years.length) {
+          lines.push(`<span style="color:#64748B">&#9679;</span> Dark-Ink Coverage: <strong>${inkVals[idx].toFixed(2)}%</strong>`);
+        }
       }
       b5Tip.innerHTML = lines.join("<br/>");
       b5Tip.classList.remove("hidden");
@@ -496,17 +610,13 @@
       const tog = document.getElementById("eraDriftToggles");
       if (tog) tog.style.display = chartCMode === "grants" ? "none" : "flex";
       if (chartCMode === "exsim") {
-        document.getElementById("chartCTitle").textContent = "(A) Examiner-Cited Twin Similarity Collapse (1976–2025)";
+        document.getElementById("chartCTitle").textContent = "(B) Examiner-Cited Twin Similarity Collapse (1976–2025)";
         document.getElementById("chartCSub").innerHTML = "Cosine similarity between modern 2020–26 patents and their <em>actual USPTO Examiner-cited prior art</em> by cited year (indexed to 2020–25 = 100%).";
         document.getElementById("chartCFootnote").innerHTML = "<strong>Real prior-art twins penalized by 33%–55%:</strong> Even on verified examiner-cited visual matches, Vanilla SimCLR drops down to <strong>45.5%–66.9%</strong> on pre-2002 citations, while <strong>Ours</strong> retains <strong>89%–90%</strong> across all 50 years.";
-      } else if (chartCMode === "drift") {
-        document.getElementById("chartCTitle").textContent = "(A) 51-Year Background Cosine Drift Cliff (1976–2026)";
+      } else {
+        document.getElementById("chartCTitle").textContent = "(B) 51-Year Background Cosine Drift Cliff (1976–2026)";
         document.getElementById("chartCSub").textContent = "Mean background cosine similarity from 2,000 unseen 2020–26 queries to random pure-line-art patents in each year (centered at 2020–26 = 0.00). Flat = era-invariant.";
         document.getElementById("chartCFootnote").innerHTML = "<strong>2002 digitization cliff:</strong> Both Vanilla SimCLR models drop sharply at <strong>2002</strong> (&minus;0.047 to &minus;0.078 artificial penalty against pre-2002 patents). Adding false-negative debiasing + <code>Era-Batch</code> flattens the curve back to ~0.00.";
-      } else {
-        document.getElementById("chartCTitle").textContent = "(A) 51-Year Archive Growth Across 2002 (1976–2026)";
-        document.getElementById("chartCSub").textContent = "Annual U.S. design patent grants standardized in our 918,019-patent archive — rising nearly 10× from 1976 to 2025–2026 across the 2002 microfilm-to-CAD boundary.";
-        document.getElementById("chartCFootnote").innerHTML = "<strong>Why era-invariance is essential:</strong> Post-2002 born-digital CAD grants outnumber 1976–2001 microfilm/PDF grants by more than 4:1, amplifying era-shortcut bias whenever shuffled batches mix eras.";
       }
       renderEraDriftChart(null);
     });
