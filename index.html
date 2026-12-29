@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261229d" />
+  <link rel="stylesheet" href="styles.css?v=20261229e" />
 </head>
 <body>
   <!-- Sticky Academic Header -->
@@ -423,6 +423,19 @@
               <strong>(c)</strong> 918k Era Spread vs. Strict Cross-Era mAP@100 isolates era-invariant models in the top-left Golden Zone.
             </p>
           </div>
+
+          <div class="fig-panel">
+            <div class="fig-head">
+              <h3>Figure 4: Cross-Era Separation, External PatentsView Families &amp; 46-Year Ink-Darkness Immunity</h3>
+              <span class="fig-note">View-only rendered canvas</span>
+            </div>
+            <canvas id="fig4Canvas" class="protected-canvas fig-canvas"></canvas>
+            <p class="fig-caption">
+              <strong>(a)</strong> Standardized similarity (<em>z</em>-score) of unseen 2020–26 &rarr; 1976–01 examiner citations relative to the <em>exact same</em> matched modern (2002–26) same-subclass random sample (<em>z</em> = 0, gray): #1 Same-Patent (57.0%, +0.05&sigma;) and v2-L Vanilla (53.9%, +0.05&sigma;) collapse onto random, whereas <strong>Ours</strong> (H+ 67.8%, +0.48&sigma;; CNXT-L 70.0%, +0.53&sigma;) separate cleanly right.
+              <strong>(b)</strong> External PatentsView validation across 76,947 parent&ndash;child related applications confirms crisp ordering on <strong>Ours: H+ Deb+Era</strong> (Continuation 0.91 &gt; Division 0.89 &gt; CIP 0.84 &gt; same-firm+subclass 0.74 &gt; same-subclass 0.59).
+              <strong>(c)</strong> Exact 46-year within-class backward 5-year similarity (866,263 pure line-art patents) with annual dark-ink coverage (gray, right axis): #1 Same-Patent (&rho; = +0.81) and Vanilla (&rho; = +0.74) mirror ink darkness, while <strong>Ours</strong> stays flat (94–108; |&rho;| &le; 0.15).
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -548,7 +561,7 @@
     </div>
   </footer>
 
-  <script src="data/site_data.js?v=20261229d"></script>
-  <script src="app.js?v=20261229d"></script>
+  <script src="data/site_data.js?v=20261229e"></script>
+  <script src="app.js?v=20261229e"></script>
 </body>
 </html>

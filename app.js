@@ -1024,10 +1024,11 @@
   renderQueryStrip();
   renderComparisonStage(QUERIES[0]);
 
-  // ---- 5. Render Protected Publication Figures (Harmonized Strict 39-Model Figs 2, 3, 6) ----
-  drawProtectedFigure("fig2Canvas", "assets/figs/fig2_mech.webp?v=20261229d");
-  drawProtectedFigure("fig3Canvas", "assets/figs/fig3_geom.webp?v=20261229d");
-  drawProtectedFigure("fig5Canvas", "assets/figs/fig5_cutoff.webp?v=20261229d");
+  // ---- 5. Render Protected Publication Figures (Harmonized Strict 39-Model Figs 2, 3, 4, 6) ----
+  drawProtectedFigure("fig2Canvas", "assets/figs/fig2_mech.webp?v=20261229e");
+  drawProtectedFigure("fig3Canvas", "assets/figs/fig3_geom.webp?v=20261229e");
+  drawProtectedFigure("fig4Canvas", "assets/figs/fig4_external_era.webp?v=20261229e");
+  drawProtectedFigure("fig5Canvas", "assets/figs/fig5_cutoff.webp?v=20261229e");
 
   // ---- 6. Interactive 39-Model Strict Locked Leaderboard ----
   let lbSortKey = "m20";
