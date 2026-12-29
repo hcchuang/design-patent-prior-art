@@ -122,9 +122,11 @@
     { key: "h_ours", label: "Ours (Best): DINOv3-H+ Deb+Era", color: "#1B4965", dash: [], width: 3.2 },
   ];
   const activeB5 = new Set(["h_ours", "cnxt_ours", "h_van", "v2l_van"]);
+  let showB5Ink = true;
+  const B5_INK = TS && TS.ink_pct ? TS.ink_pct.slice(5) : null; // 1981..2026 exact 46-yr alignment to B5.years
   let b5Mode = "same_mc";
   const B5_FIELD = { same_mc: "same_mc_idx", all: "all_idx", top10: "top10_idx" };
-  const B5_PAD = { l: 60, r: 22, t: 30, b: 38 };
+  const B5_PAD = { l: 60, r: 58, t: 30, b: 38 };
 
   function renderBack5(hoverIdx = null) {
     const canvas = document.getElementById("back5Chart");
@@ -148,9 +150,11 @@
     const yMax = Math.ceil((hi + 2) / step) * step;
     const xOf = (i) => pad.l + (i / (n - 1)) * pw;
     const yOf = (v) => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+    const inkMax = 8.4;
+    const yInk = (v) => pad.t + ((inkMax - v) / inkMax) * ph;
 
     const x2002 = xOf(years.indexOf(2002));
-    ctx.fillStyle = "rgba(254, 243, 199, 0.42)";
+    ctx.fillStyle = showB5Ink ? "rgba(254, 243, 199, 0.28)" : "rgba(254, 243, 199, 0.42)";
     ctx.fillRect(pad.l, pad.t, x2002 - pad.l, ph);
     ctx.font = "600 11px Inter, sans-serif";
     ctx.textAlign = "left";
@@ -169,6 +173,53 @@
       ctx.fillStyle = "#4b5563";
       ctx.fillText(String(tv), pad.l - 8, y + 3.5);
     }
+
+    // Optional shaded Dark-Ink Coverage (%) overlay + right-hand axis (behind model curves)
+    if (showB5Ink && B5_INK && B5_INK.length === n) {
+      ctx.save();
+      ctx.beginPath();
+      B5_INK.forEach((v, i) => {
+        const x = xOf(i), y = yInk(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(xOf(n - 1), H - pad.b);
+      ctx.lineTo(xOf(0), H - pad.b);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(148, 163, 184, 0.24)";
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.78)";
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      B5_INK.forEach((v, i) => {
+        const x = xOf(i), y = yInk(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Right-hand axis ticks and title
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(W - pad.r, pad.t); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+      ctx.font = "10px JetBrains Mono, monospace";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#475569";
+      [0, 2, 4, 6, 8].forEach((iv) => {
+        const y = yInk(iv);
+        ctx.beginPath(); ctx.moveTo(W - pad.r, y); ctx.lineTo(W - pad.r + 4, y); ctx.stroke();
+        ctx.fillText(`${iv}%`, W - pad.r + 7, y + 3.5);
+      });
+      ctx.save();
+      ctx.translate(W - 13, pad.t + ph / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.font = "600 10.5px Inter, sans-serif";
+      ctx.fillStyle = "#475569";
+      ctx.fillText("Dark-Ink Coverage (%)", 0, 0);
+      ctx.restore();
+      ctx.restore();
+    }
+
     ctx.save();
     ctx.setLineDash([4, 4]);
     ctx.strokeStyle = "#b45309";
@@ -200,10 +251,6 @@
       vals.forEach((v, i) => { const x = xOf(i), y = yOf(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
       ctx.stroke();
       ctx.restore();
-      // End label
-      ctx.font = "700 10px Inter, sans-serif";
-      ctx.fillStyle = s.color;
-      ctx.textAlign = "right";
     });
 
     if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n) {
@@ -211,6 +258,10 @@
       ctx.strokeStyle = "rgba(17,24,39,0.28)";
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, H - pad.b); ctx.stroke();
+      if (showB5Ink && B5_INK && B5_INK.length === n) {
+        ctx.fillStyle = "#64748B";
+        ctx.beginPath(); ctx.arc(hx, yInk(B5_INK[hoverIdx]), 4.0, 0, Math.PI * 2); ctx.fill();
+      }
       B5_META.forEach((s) => {
         if (!activeB5.has(s.key)) return;
         ctx.fillStyle = s.color;
@@ -220,9 +271,9 @@
   }
 
   const B5_TEXT = {
-    same_mc: "For every pure line-art U.S. design patent granted in year <em>t</em> (<strong>866,263 patents</strong>, exact calculation, no sampling), we compute its mean cosine similarity to all prior designs granted in the preceding 5 years <code>[t&minus;5, t&minus;1]</code> within the <strong>same USPC product class</strong>, indexed to the steady 2012–2026 CAD baseline (= 100).",
-    all: "Same backward 5-year mean cosine similarity, computed across the <strong>entire archive</strong> (all product classes pooled; 866,263 pure line-art patents, exact calculation), indexed to 2012–2026 = 100.",
-    top10: "Mean similarity of each patent to its <strong>10 closest designs</strong> granted in the preceding 5 years (400 queries/yr vs. 12,000 random prior-5-year patents), indexed to 2012–2026 = 100. This is the most local measure, so all curves are tighter.",
+    same_mc: "For every pure line-art U.S. design patent granted in year <em>t</em> (<strong>866,263 patents</strong>, exact calculation, no sampling), we compute its mean cosine similarity to all prior designs granted in the preceding 5 years <code>[t&minus;5, t&minus;1]</code> within the <strong>same USPC product class</strong> (left axis, 2012–2026 = 100), overlaid with annual <strong>Dark-Ink Coverage (%)</strong> (shaded gray, right axis).",
+    all: "Same backward 5-year mean cosine similarity across the <strong>entire archive</strong> (all product classes pooled; 866,263 pure line-art patents, exact calculation; left axis, 2012–2026 = 100), overlaid with annual <strong>Dark-Ink Coverage (%)</strong> (shaded gray, right axis).",
+    top10: "Mean similarity of each patent to its <strong>10 closest designs</strong> granted in the preceding 5 years (400 queries/yr vs. 12,000 random prior-5-year patents; left axis, 2012–2026 = 100), overlaid with annual <strong>Dark-Ink Coverage (%)</strong> (shaded gray, right axis).",
   };
 
   document.querySelectorAll("[data-back5]").forEach((btn) => {
@@ -240,6 +291,12 @@
       const btn = e.target.closest(".toggle-chip");
       if (!btn) return;
       const key = btn.dataset.series;
+      if (key === "ink_pct") {
+        showB5Ink = !showB5Ink;
+        btn.classList.toggle("active", showB5Ink);
+        renderBack5(null);
+        return;
+      }
       if (activeB5.has(key) && activeB5.size > 1) { activeB5.delete(key); btn.classList.remove("active"); }
       else { activeB5.add(key); btn.classList.add("active"); }
       renderBack5(null);
@@ -261,6 +318,9 @@
         if (!activeB5.has(s.key)) return;
         lines.push(`<span style="color:${s.color}">&#9679;</span> ${s.label}: <strong>${B5.models[s.key][fld][idx].toFixed(1)}</strong>`);
       });
+      if (showB5Ink && B5_INK && B5_INK.length === B5.years.length) {
+        lines.push(`<span style="color:#64748B">&#9679;</span> Dark-Ink Coverage: <strong>${B5_INK[idx].toFixed(2)}%</strong>`);
+      }
       b5Tip.innerHTML = lines.join("<br/>");
       b5Tip.classList.remove("hidden");
       b5Tip.style.left = `${Math.min(rect.width - 290, Math.max(8, e.clientX - rect.left + 14))}px`;

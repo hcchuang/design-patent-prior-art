@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261229a" />
+  <link rel="stylesheet" href="styles.css?v=20261229b" />
 </head>
 <body>
   <!-- Sticky Academic Header -->
@@ -98,10 +98,10 @@
         <div class="chart-card featured-hero-chart" id="back5yrCard">
           <div class="chart-card-head">
             <div>
-              <span class="featured-plot-kicker">Featured Plot 1 &middot; Representative Longitudinal Similarity Measure (1981–2026)</span>
-              <h3 id="back5Title">Backward 5-Year Design Similarity: Zero Cliff on Ours vs. Massive Fake Cliff on Naive Models</h3>
+              <span class="featured-plot-kicker">Featured Plot 1 &middot; Representative Longitudinal Similarity Measure vs. Ink Darkness (1981–2026)</span>
+              <h3 id="back5Title">Backward 5-Year Design Similarity vs. Archival Ink Darkness: Flat on Ours vs. Fake Cliff on Naive Models</h3>
               <p class="chart-sub" id="back5Sub">
-                For every pure line-art U.S. design patent granted in year <em>t</em> (<strong>866,263 patents</strong>, exact zero-sampling calculation), we compute its mean cosine similarity to all prior designs granted in the preceding 5 years <code>[t&minus;5, t&minus;1]</code> within the <strong>same USPC product class</strong>, indexed to the steady 2012–2026 CAD baseline (= 100).
+                For every pure line-art U.S. design patent granted in year <em>t</em> (<strong>866,263 patents</strong>, exact zero-sampling calculation), we compute its mean cosine similarity to all prior designs granted in the preceding 5 years <code>[t&minus;5, t&minus;1]</code> within the <strong>same USPC product class</strong> (left axis, 2012–2026 = 100), overlaid with annual <strong>Dark-Ink Coverage (%)</strong> (shaded gray, right axis).
               </p>
             </div>
             <div class="tab-switch" id="back5Tabs">
@@ -116,13 +116,14 @@
             <button class="toggle-chip active" data-series="h_van" style="--chip-color:#EA580C;">Not Good (Same 840M): H+ Vanilla SimCLR</button>
             <button class="toggle-chip active" data-series="v2l_van" style="--chip-color:#B91C1C;">Not Good (304M ViT): DINOv2-L Vanilla SimCLR</button>
             <button class="toggle-chip" data-series="v2b_trp" style="--chip-color:#7C3AED;">+ Not Good (#1 Re-ID): DINOv2-B Triplet</button>
+            <button class="toggle-chip active" data-series="ink_pct" style="--chip-color:#64748B;">Dark-Ink Coverage (%, right axis)</button>
           </div>
           <div class="canvas-chart-wrap">
             <canvas id="back5Chart" width="1120" height="370"></canvas>
             <div id="back5Tooltip" class="chart-tooltip hidden"></div>
           </div>
           <p class="chart-footnote" id="back5Footnote">
-            <strong>Why this motivates era-debiasing:</strong> With naive models, the standard backward 5-year similarity measure shows a large artificial swing that follows scanner ink darkness. <strong>DINOv2-L Vanilla SimCLR falls from 217 (1987) to 108 (2003)</strong>, and even the <strong>same 840M DINOv3-H+ backbone trained with Vanilla SimCLR falls from 134 (1988) to 97 (2003)</strong>. Read naively, that looks like a historic burst in design novelty. <strong>Our era-debiased models (DINOv3-H+ and CNXT-L Debiased + Era) stay within 93–108 across all 46 years, with no cliff at the 2002 transition (2001&rarr;2002 change &lt; 1 point)</strong>. The remaining gentle variation reflects real changes in design. Click a chip to zoom in, or add <strong>#1 Re-ID Triplet</strong> (which also falls, from 216 to 104).
+            <strong>Why this motivates era-debiasing:</strong> With naive models, the standard backward 5-year similarity measure directly tracks scanner ink darkness (shaded gray, right axis: 6.92% peak &rarr; 1.71% in 2026): <strong>DINOv2-L Vanilla SimCLR falls from 217 (1987) to 108 (2003)</strong> (&rho; = +0.74 with ink), <strong>#1 Re-ID Triplet falls from 216 to 104</strong> (&rho; = +0.81 with ink), and even the <strong>same 840M DINOv3-H+ backbone trained with Vanilla SimCLR falls from 134 to 97</strong> (<em>r</em> = +0.62). Read naively, that looks like a historic burst in design novelty. <strong>Our era-debiased models (DINOv3-H+ and CNXT-L Debiased + Era) stay flat within 94–108 across all 46 years with zero 2002 cliff (|&rho;| &le; 0.15 with ink; 2001&rarr;2002 change &lt; 1 point)</strong>.
           </p>
         </div>
 
@@ -586,7 +587,7 @@
     </div>
   </footer>
 
-  <script src="data/site_data.js?v=20261229a"></script>
-  <script src="app.js?v=20261229a"></script>
+  <script src="data/site_data.js?v=20261229b"></script>
+  <script src="app.js?v=20261229b"></script>
 </body>
 </html>
