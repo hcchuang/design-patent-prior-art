@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261229e" />
+  <link rel="stylesheet" href="styles.css?v=20261229f" />
 </head>
 <body>
   <!-- Sticky Academic Header -->
@@ -180,17 +180,18 @@
           </div>
         </div>
 
-        <!-- Crisp 2-Column Downstream Retrieval Damage Row (Zero Duplication of Ink or Crowding!) -->
+        <!-- Redesigned 2-Column Row Paired Directly With Figure 4 (a) & (b) — Zero Duplication! -->
         <div class="charts-two-col">
-          <!-- Left: True Examiner-Cited Twin Similarity Collapse (Tabs: Twins / Background Drift / Archive Growth) -->
+          <!-- Card (A): Interactive Figure 4(a) Cross-Era vs. Same Random Sample (with tabs for Examiner Twins, Drift & 51-Yr Grants) -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>
-                <h3 id="chartCTitle">(A) True Examiner-Cited Twin Similarity Collapse (1976–2025)</h3>
-                <p class="chart-sub" id="chartCSub">Cosine similarity between modern 2020–26 patents and their <em>actual USPTO Examiner-cited prior art</em> by cited year (indexed to 2020–25 = 100%).</p>
+                <h3 id="chartCTitle">(A) Cross-Era Citations vs. Same Random Sample (<em>z</em>-score)</h3>
+                <p class="chart-sub" id="chartCSub">Standardized similarity of unseen 2020–26 &rarr; 1976–01 examiner citations relative to the <em>exact same</em> matched modern (2002–26) same-subclass random sample (<em>z</em> = 0, shaded gray).</p>
               </div>
               <div class="tab-switch">
-                <button class="tab-btn active" data-chartc="exsim">Examiner Twins</button>
+                <button class="tab-btn active" data-chartc="xe_z">Cross-Era (<em>z</em>-score)</button>
+                <button class="tab-btn" data-chartc="exsim">Examiner Twins</button>
                 <button class="tab-btn" data-chartc="drift">Background Drift</button>
                 <button class="tab-btn" data-chartc="grants">51-Yr Grants</button>
               </div>
@@ -199,31 +200,43 @@
               <button class="toggle-chip active" data-series="h_ours" style="--chip-color:#1F4E79;">Ours: H+ Deb+Era</button>
               <button class="toggle-chip active" data-series="cnxt_ours" style="--chip-color:#15803D;">Ours: CNXT-L Deb+Era</button>
               <button class="toggle-chip active" data-series="h_van" style="--chip-color:#D97706;">H+ Vanilla SimCLR</button>
+              <button class="toggle-chip active" data-series="v2b_trp" style="--chip-color:#B91C1C;">#1 Same-Pat. (v2-B Trip)</button>
               <button class="toggle-chip active" data-series="v2l_van" style="--chip-color:#7C3AED;">v2-L Vanilla SimCLR</button>
             </div>
             <div class="canvas-chart-wrap">
-              <canvas id="eraDriftChart" width="640" height="305"></canvas>
+              <canvas id="eraDriftChart" width="640" height="310"></canvas>
               <div id="eraDriftTooltip" class="chart-tooltip hidden"></div>
             </div>
             <p class="chart-footnote" id="chartCFootnote">
-              <strong>Real prior-art twins penalized by 33%–55%:</strong> Even on verified examiner-cited visual matches, Vanilla SimCLR drops down to <strong>45.5%–66.9%</strong> on pre-2002 citations, while <strong>Ours</strong> retains <strong>89%–90%</strong> across all 50 years.
+              <strong>Same-patent models collapse onto random:</strong> Against modern distractors, <strong>#1 Same-Pat. (57.0%, +0.05&sigma;)</strong> and <strong>v2-L Vanilla (53.9%, +0.05&sigma;)</strong> sit almost directly on top of the random sample (<em>z</em> = 0), while <strong>Ours</strong> (H+ <strong>67.8%, +0.48&sigma;</strong>; CNXT-L <strong>70.0%, +0.53&sigma;</strong>) shift cleanly right.
             </p>
           </div>
 
-          <!-- Right: Downstream Collapse — Examiner Prior-Art Recall@100 by Cited Era -->
+          <!-- Card (B): Interactive Figure 4(b) External PatentsView Related Apps (with tab for Examiner Recall@100 by Era) -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>
-                <h3 id="chartBTitle">(B) Downstream Damage: Examiner Recall@100 by Cited Era</h3>
-                <p class="chart-sub" id="chartBSub">Across 8,000 unseen 2020–26 queries: fraction of true USPTO Examiner citations recovered in Top-100 causal results, binned by cited patent grant year (1976–2025).</p>
+                <h3 id="chartBTitle">(B) External Related Apps (Ours: H+ Deb+Era)</h3>
+                <p class="chart-sub" id="chartBSub">PatentsView validation across <strong>76,947 parent&ndash;child design applications</strong> (29.3k continuations, 40.1k divisions, 7.5k CIPs) vs. matched same-firm+subclass and same-subclass controls.</p>
+              </div>
+              <div class="tab-switch">
+                <button class="tab-btn active" data-chartb="relapps">Related Apps (76.9k)</button>
+                <button class="tab-btn" data-chartb="recall">Recall@100 by Era</button>
               </div>
             </div>
+            <div class="series-toggles" id="relAppToggles">
+              <button class="toggle-chip active" data-rel="continuation" style="--chip-color:#0F2D4A;">Continuation (0.91)</button>
+              <button class="toggle-chip active" data-rel="division" style="--chip-color:#1F4E79;">Division (0.89)</button>
+              <button class="toggle-chip active" data-rel="cip" style="--chip-color:#3B82F6;">CIP (0.84)</button>
+              <button class="toggle-chip active" data-rel="c_fs" style="--chip-color:#4B5563;">Same Firm+Subcl. (0.74)</button>
+              <button class="toggle-chip active" data-rel="c_sb" style="--chip-color:#9CA3AF;">Same Subclass (0.59)</button>
+            </div>
             <div class="canvas-chart-wrap">
-              <canvas id="chartBCanvas" width="640" height="340"></canvas>
+              <canvas id="chartBCanvas" width="640" height="310"></canvas>
               <div id="chartBTooltip" class="chart-tooltip hidden"></div>
             </div>
             <p class="chart-footnote" id="chartBFootnote">
-              <strong>Double collapse exposed:</strong> Vanilla SimCLR drops sharply on pre-2002 vintage citations (Era Shortcut Trap), while <strong>#1 Same-Patent (Triplet + Era)</strong> collapses across <em>every</em> decade due to false-negative repulsion. <strong>Ours</strong> dominates across the full 51-year span.
+              <strong>Crisp external hierarchy on our Navy flagship:</strong> <strong>Continuations (med 0.91; 79.1% &gt; same-firm+subclass)</strong> &gt; <strong>Divisions (0.89; 77.2%)</strong> &gt; <strong>CIPs (0.84; 62.1%)</strong> cleanly separate above same-firm+subclass (0.74) and same-subclass (0.59). Switch tab above for <em>Recall@100 by Cited Era</em>.
             </p>
           </div>
         </div>
@@ -423,19 +436,6 @@
               <strong>(c)</strong> 918k Era Spread vs. Strict Cross-Era mAP@100 isolates era-invariant models in the top-left Golden Zone.
             </p>
           </div>
-
-          <div class="fig-panel">
-            <div class="fig-head">
-              <h3>Figure 4: Cross-Era Separation, External PatentsView Families &amp; 46-Year Ink-Darkness Immunity</h3>
-              <span class="fig-note">View-only rendered canvas</span>
-            </div>
-            <canvas id="fig4Canvas" class="protected-canvas fig-canvas"></canvas>
-            <p class="fig-caption">
-              <strong>(a)</strong> Standardized similarity (<em>z</em>-score) of unseen 2020–26 &rarr; 1976–01 examiner citations relative to the <em>exact same</em> matched modern (2002–26) same-subclass random sample (<em>z</em> = 0, gray): #1 Same-Patent (57.0%, +0.05&sigma;) and v2-L Vanilla (53.9%, +0.05&sigma;) collapse onto random, whereas <strong>Ours</strong> (H+ 67.8%, +0.48&sigma;; CNXT-L 70.0%, +0.53&sigma;) separate cleanly right.
-              <strong>(b)</strong> External PatentsView validation across 76,947 parent&ndash;child related applications confirms crisp ordering on <strong>Ours: H+ Deb+Era</strong> (Continuation 0.91 &gt; Division 0.89 &gt; CIP 0.84 &gt; same-firm+subclass 0.74 &gt; same-subclass 0.59).
-              <strong>(c)</strong> Exact 46-year within-class backward 5-year similarity (866,263 pure line-art patents) with annual dark-ink coverage (gray, right axis): #1 Same-Patent (&rho; = +0.81) and Vanilla (&rho; = +0.74) mirror ink darkness, while <strong>Ours</strong> stays flat (94–108; |&rho;| &le; 0.15).
-            </p>
-          </div>
         </div>
       </div>
     </section>
@@ -561,7 +561,7 @@
     </div>
   </footer>
 
-  <script src="data/site_data.js?v=20261229e"></script>
-  <script src="app.js?v=20261229e"></script>
+  <script src="data/site_data.js?v=20261229f"></script>
+  <script src="app.js?v=20261229f"></script>
 </body>
 </html>
