@@ -54,7 +54,7 @@
         ctx.font = "600 11px Inter, sans-serif";
         ctx.fillStyle = "rgba(27, 73, 101, 0.14)";
         ctx.textAlign = "center";
-        ctx.fillText("VIEW ONLY · CHUANG & WU", 0, 4);
+        ctx.fillText("VIEW ONLY · HUI-CHING CHUANG", 0, 4);
         ctx.restore();
       })
       .catch(() => {
@@ -79,7 +79,7 @@
       ctx.font = "600 18px Inter, sans-serif";
       ctx.fillStyle = "rgba(27, 73, 101, 0.11)";
       ctx.textAlign = "right";
-      ctx.fillText("Chuang & Wu (2026) · Online Preview Only", canvas.width - 18, canvas.height - 14);
+      ctx.fillText("Hui-Ching Chuang (2026) · Online Preview Only", canvas.width - 18, canvas.height - 14);
       ctx.restore();
     });
   }
