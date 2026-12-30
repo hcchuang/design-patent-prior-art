@@ -1409,7 +1409,7 @@
   renderComparisonStage(QUERIES[0]);
 
   // ---- 5. Render Protected Publication Figures (Harmonized Strict 39-Model Figs 2, 3, 6) ----
-  drawProtectedFigure("fig2Canvas", "assets/figs/fig2_mech.webp?v=20261229g");
+  drawProtectedFigure("fig2Canvas", "assets/figs/fig2_mech.webp?v=20261230a");
   drawProtectedFigure("fig3Canvas", "assets/figs/fig3_geom.webp?v=20261229g");
   drawProtectedFigure("fig5Canvas", "assets/figs/fig5_cutoff.webp?v=20261229g");
 

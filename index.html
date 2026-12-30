@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261229h" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
 </head>
 <body>
   <!-- Sticky Academic Header -->
@@ -69,9 +69,9 @@
             <div class="kpi-sub"><em>p</em> = 2.1&times;10<sup>&minus;5</sup> across 31 fine-tuned models</div>
           </div>
           <div class="kpi-card kpi-accent">
-            <div class="kpi-val">+69% to +130%</div>
+            <div class="kpi-val">+80% to +130%</div>
             <div class="kpi-label">Strict Examiner Cross-Era Gain</div>
-            <div class="kpi-sub">From Era-Batch on SimCLR &amp; Triplet</div>
+            <div class="kpi-sub">Era-Batch on SimCLR &amp; matched Triplet (<em>p</em> = 5.5&times;10<sup>&minus;8</sup>)</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-val">7.44%</div>
@@ -398,7 +398,7 @@
             <div class="logic-fix">
               <span class="fix-tag">Fix 2: Era-Homogeneous Mini-Batch Sampling (Era-Batch)</span>
               <p>
-                Each batch of <em>B</em> = 256 patents is drawn <em>strictly within a single grant-year bucket</em>. Era-specific scan artifacts cancel inside in-batch negative gradients&mdash;cutting 5-decade probe leakage by <strong>&minus;7.4 to &minus;10.4 pp</strong> and lifting strict Examiner Cross-Era mAP@100 by <strong>+69% to +130%</strong> on SimCLR and Triplet (while global-prototype ArcFace shifts only +5% to +8%; shuffled-year placebo confirms zero debiasing without real grant-year homogeneity).
+                Each batch of <em>B</em> = 256 patents is drawn <em>strictly within a single grant-year bucket</em>. Era-specific scan artifacts cancel inside in-batch negative gradients&mdash;cutting 5-decade probe leakage by <strong>&minus;7.4 to &minus;10.7 pp</strong> and lifting strict Examiner Cross-Era mAP@100 by <strong>+80% to +130%</strong> on SimCLR and matched Semi-Hard Triplet (vs. only +5% to +8% on global-prototype ArcFace; 3-seed interaction ANOVA <em>F</em> = 785.8, <em>p</em> = 5.5&times;10<sup>&minus;8</sup>; shuffled-year placebo confirms zero debiasing without real grant-year homogeneity).
               </p>
             </div>
           </div>
@@ -414,7 +414,7 @@
             <canvas id="fig2Canvas" class="protected-canvas fig-canvas"></canvas>
             <p class="fig-caption">
               <strong>(a)</strong> Across all four architecture scales (28M–840M), adding <code>Era-Batch</code> to Debiased SimCLR improves <em>both</em> tasks simultaneously (+16.7% to +29.3% strict Cross-Era lift and +0.3 to +0.9 pp Kucer same-patent retrieval).
-              <strong>(b–c)</strong> Across three architectures &times; three loss families, <code>Era-Batch</code> slashes 5-decade probe leakage and drives <strong>+69% to +130% strict Cross-Era gains</strong> on in-batch SimCLR/Triplet, versus only +5% to +8% on global-prototype ArcFace.
+              <strong>(b–c)</strong> Across three architectures &times; three loss families (matched Semi-Hard Triplet on both CNNs), <code>Era-Batch</code> slashes 5-decade probe leakage (&minus;7.4 to &minus;10.7 pp) and drives <strong>+80% to +130% strict Cross-Era gains</strong> on in-batch SimCLR/Triplet, versus only +5% to +8% on global-prototype ArcFace (3-seed interaction <em>F</em> = 785.8, <em>p</em> = 5.5&times;10<sup>&minus;8</sup>).
             </p>
           </div>
 
@@ -599,7 +599,7 @@
     </div>
   </footer>
 
-  <script src="data/site_data.js?v=20261229h"></script>
-  <script src="app.js?v=20261229h"></script>
+  <script src="data/site_data.js?v=20261230a"></script>
+  <script src="app.js?v=20261230a"></script>
 </body>
 </html>
